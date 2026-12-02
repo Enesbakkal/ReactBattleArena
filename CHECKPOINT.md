@@ -1,6 +1,6 @@
 # Geliştirme Checkpoint
 
-Son güncelleme: 10 Kasım 2026 — Adım 39–40: Teams (domain/API/FE, 5 slot, üyelik, güç satırı). Dilim 4 kapandı. Sıradaki: Dilim 5 Arena (CHECKPOINT bölüm 2). UI string’leri EN artığı duruyor. Cookie danışmanda.
+Son güncelleme: 2 Aralık 2026 — Adım 41: Arena `BattleSimulator` + `CreateBattleCommandHandler`; Scalar `POST /api/battles` PvP test OK. Sıradaki: GET list/id + FE; event DTO’ya saldıran/hedef **isim** (side+slot yetmez — not). UI string EN artığı duruyor.
 
 ## Yeni chat’e geçerken oku
 
@@ -280,7 +280,9 @@ Detay: `PROJE_MANTIGI.md`
 - [x] **Adım 40 (10 Kas)** — My Teams + Team Edit; katalog search; slot/katalogda AT…FORE
 - [x] Kart: kolon sabit, yükseklik resmin en-boy oranı. İş butonu info, geri linki default (`characters-page__back`), Sil danger. Bootstrap `btn` / `form-control` yok
 - [ ] Sil soluk kırmızı (`$red-dark`) — istenmişti, `CharactersPage.css` hâlâ canlı danger
-- [ ] Dilim 5 Arena / Battle backend+FE — formül 19 Eki kilitli (bölüm 2); entity/handler yok
+- [x] **Adım 41 (2 Ara)** — `BattleSimulator` + `CreateBattleCommandHandler`; rakip/sistem; puan; Scalar PvP (One Piece 5v5) doğrulandı. Domain/EF + POST kapısı önceki commit’lerdeydi
+- [ ] Dilim 5 devam: `GET /api/battles` + `{id}` + highlights; Arena FE playback
+- [ ] **Borç — event okunabilirlik (2 Ara):** `BattleEventDto` / olay satırında saldıran ve hedef **karakter adı** (ve net “kim → kime”) dursun; şimdi yalnız `attackerSide`/`Slot` + `fighters` ile birleştirmek gerekiyor. FE veya DTO genişletmesi
 - [ ] Dashboard ekranı — sayfa modelinde; dövüş tablosundan sonra; giriş varsayılanı hâlâ `/characters`
 
 ## Karar notları
@@ -293,6 +295,7 @@ Detay: `PROJE_MANTIGI.md`
 
 - **My Profile görsel (29 Eki):** Kapak yüksekliği ve avatar boyutu CSS’te sabit; resmi olmayan profil “boş” görünür. `avatarUrl` / kapak gelince doluluk artar, grid kolon genişliği aynı kalır. Activities yer tutucu (API yok).
 - **Dövüş kilidi (19 Eki):** 5 yer, rakip `POST` içinde, iki vuruş, isabet karşılaştırma (kura yok), beraberlik 25 puan, WebSocket sonra. Detay bölüm 2.
+- **Arena POST (2 Ara, Adım 41):** Hesap sunucuda tek istek; `events` side+slot. Kullanıcı notu: cevapta kim kime vurduğu isimle görünsün (sonraki dilim / DTO).
 - **Dashboard (19 Eki):** Light Blue yerleşim, gerçek SQL + seed harita verisi; e-ticaretten önce ekran, dövüş tablosundan sonra implement.
 
 - Mega Grid yok; `CharacterCard` + sayfa CSS grid.
@@ -339,8 +342,8 @@ Detay: `PROJE_MANTIGI.md`
 ```
 ReactBattleArena — CHECKPOINT.md, PROJE_MANTIGI.md, PROJE_EKLEMELERI.md ve
 CursorMarkdowns/Sayfa-Modeli.md oku. Cursor yönlendirme; kod VS Code’da.
-Adım 36–40: profil self-only; combat stats; list search; Teams (API+FE, 5 slot).
-Dilim 4 kapandı. Sıradaki: Dilim 5 Arena (CHECKPOINT bölüm 2). Admin başkasını
+Adım 36–41: profil; combat stats; search; Teams; Arena POST motor (Simulator+Handler).
+Dilim 5 yarıda: GET + FE + event’lere saldıran/hedef Name. Admin başkasını
 update şimdilik yok. Yetki JWT’de değil. Refresh ≠ permission.
 ```
 ## Not düzeltme thread’i açılış cümlesi (kopyala)

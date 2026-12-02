@@ -416,6 +416,16 @@ Sayfa modeli: liste satırında ad blur-rename, satır tıklanınca edit; edit �
 - [x] Sidebar My Teams; `/teams` `TeamsPage` (Add / rename blur / Delete / 5 slot); `/teams/:id` `TeamEditPage` (slot seç + Add/Remove + `ListSearchBar`) — 10 Kas
 - [x] `CharacterRowDto` + `TeamSlotDto` güç alanları; liste/edit’te `formatPowers` (AT…FORE) — 10 Kas
 
+### Adım 41 — Arena POST motor (2 Aralık 2026)
+
+Dilim 5 hesap katmanı. Kapı (command/validator/controller) ve domain tabloları önceki adımlardaydı; bu adımda simülasyon + kayıt.
+
+- [x] `BattleSimulator`: tur sırası (Speed/slot/side), Normal+Technique, Accuracy/Foresight, hasar formülü, `ResolveStrike` can+event
+- [x] `CreateBattleCommandHandler`: 5 slot, en yakın rakip takım veya sistem dizilimi, `Battle`/`BattleFighter`/`BattleEvent`, puan (sistemde yok), tek `SaveChanges`
+- [x] Scalar PvP testi (One Piece 5v5, `isSystemOpponent: false`, `OpponentWin` vb.)
+- [ ] Sonraki: `GET /api/battles` paging + `GET /api/battles/{id}` + highlights; Arena FE
+- [ ] Borç: `events` içinde saldıran/hedef **Name** (kim kime) — şu an side+slot; kullanıcı 2 Ara notu
+
 ### Güvenlik & Git
 
 - [x] `Microsoft.OpenApi` güvenlik güncellemesi
@@ -441,7 +451,8 @@ Sayfa modeli: liste satırında ad blur-rename, satır tıklanınca edit; edit �
 - [x] Characters + Users list search (Adım 38)
 - [x] Teams domain + API (Adım 39)
 - [x] Teams FE + güç gösterimi (Adım 40)
-- [ ] Dilim 5 — Arena / Battle (formül CHECKPOINT bölüm 2)
+- [x] Arena POST motor Simulator + Handler (Adım 41)
+- [ ] Arena GET + FE (+ event Name borcu)
 - [ ] UI string’leri toplu EN (sidebar Karakterler vb.)
 - [ ] Liste yükleme 3–4 sn gecikmesi (inceleme)
 - [ ] (İleride) Docker / Kubernetes / CI
