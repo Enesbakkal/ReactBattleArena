@@ -143,7 +143,8 @@ public sealed class CreateBattleCommandHandler
                 e.StrikeKind,
                 e.HitResult,
                 e.Damage,
-                e.TargetRemainingHealth));
+                e.TargetRemainingHealth,
+                e.Order));
         }
 
         if (!isSystem) // sistem kullanıcısı değilse burası true oluyor
@@ -281,6 +282,9 @@ public sealed class CreateBattleCommandHandler
         foreach (var (slot, c) in opponentLineup)
             fighters.Add(ToFighterDto(BattleSide.Opponent, slot, c));
 
+        string NameOf(string side, int slot) =>
+        fighters.First(f => f.Side == side && f.SlotIndex == slot).Name;
+
         var events = sim.Events.Select(e => new BattleEventDto(
             e.TurnNumber,
             e.Sequence,
@@ -291,7 +295,10 @@ public sealed class CreateBattleCommandHandler
             e.StrikeKind.ToString(),
             e.HitResult.ToString(),
             e.Damage,
-            e.TargetRemainingHealth)).ToList();
+            e.TargetRemainingHealth,
+            NameOf(e.AttackerSide.ToString(), e.AttackerSlot),
+            NameOf(e.TargetSide.ToString(), e.TargetSlot),
+            e.Order)).ToList();
 
         // Domain BattleOutcome → API BattleOutcomeDto.
         // İki ayrı enum; sayısal değerler aynı (0/1/2). (int) ile sayıya, sonra DTO enum’a cast.

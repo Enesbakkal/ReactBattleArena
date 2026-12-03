@@ -20,19 +20,21 @@ public sealed class BattleEvent
     public HitResult HitResult { get; private set; }
     public int Damage { get; private set; }
     public int TargetRemainingHealth { get; private set; }
+    public int Order { get; private set; }
 
     public static BattleEvent Create(
-        Guid battleId,
-        int turnNumber,
-        int sequence,
-        BattleSide attackerSide,
-        int attackerSlot,
-        BattleSide targetSide,
-        int targetSlot,
-        StrikeKind strikeKind,
-        HitResult hitResult,
-        int damage,
-        int targetRemainingHealth)
+    Guid battleId,
+    int turnNumber,
+    int sequence,
+    BattleSide attackerSide,
+    int attackerSlot,
+    BattleSide targetSide,
+    int targetSlot,
+    StrikeKind strikeKind,
+    HitResult hitResult,
+    int damage,
+    int targetRemainingHealth,
+    int order)
     {
         return new BattleEvent
         {
@@ -48,6 +50,7 @@ public sealed class BattleEvent
             HitResult = hitResult,
             Damage = damage,
             TargetRemainingHealth = targetRemainingHealth,
+            Order = order,
         };
     }
 }

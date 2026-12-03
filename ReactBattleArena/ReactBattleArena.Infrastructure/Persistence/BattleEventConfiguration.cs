@@ -17,6 +17,8 @@ public sealed class BattleEventConfiguration : IEntityTypeConfiguration<BattleEv
             .WithMany()
             .HasForeignKey(x => x.BattleId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(x => new { x.BattleId, x.Order });
     }
 }
 // Index (BattleId, TurnNumber, Sequence): GET /api/battles/{id} olayları bu sırayla çeker. FE oynatma da aynı sırayı kullanır.

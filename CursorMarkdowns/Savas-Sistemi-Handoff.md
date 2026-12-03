@@ -80,7 +80,7 @@ Konuşulup adı konulan, henüz kolonu yazılmayanlar:
 19 Ekim’de kilitlendi. Güncel metin: `CHECKPOINT.md` bölüm 2 ve `CursorMarkdowns/Sayfa-Modeli.md`.
 
 - Takım yer sayısı: **5**
-- Rakip: `POST` içinde; yakın güçte kullanıcı takımı, yoksa sistem dizilimi
+- Rakip (19 Ekim, tarihçe): `POST` içinde; yakın güçte kullanıcı takımı, yoksa sistem dizilimi. **3 Aralık 2026’da değişti.** Güncel kural: oyuncu kendi takımını ve saldıracağı takımı seçer. Liste arama + sayfa. `FindClosestOpponentTeamAsync` yarın bu kapıdan çıkar. Ayrıntı `CHECKPOINT.md` bölüm 2
 - Güç kolonları: adlar kilitli; entity/migration “yaz” denince
 - Vuruş: iki vuruş; isabet `BaseAccuracy` vs `BaseForesight` (kura yok)
 - Puan: kazanma 100, beraberlik 25; sistem dizilimine karşı yok

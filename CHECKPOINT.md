@@ -1,6 +1,6 @@
 # Geliştirme Checkpoint
 
-Son güncelleme: 2 Aralık 2026 — Adım 41: Arena `BattleSimulator` + `CreateBattleCommandHandler`; Scalar `POST /api/battles` PvP test OK. Sıradaki: GET list/id + FE; event DTO’ya saldıran/hedef **isim** (side+slot yetmez — not). UI string EN artığı duruyor.
+Son güncelleme: 3 Aralık 2026 — Adım 42: `GET /api/battles` + `{id}`, event’te saldıran/hedef isim, `BattleEvent.Order`. Rakip kilidi değişti: oyuncu kendi takımını ve saldıracağı takımı seçer. Handler hâlâ en yakın gücü seçiyor; `opponentTeamId` yarın. UI string EN artığı duruyor.
 
 ## Yeni chat’e geçerken oku
 
@@ -85,13 +85,13 @@ flowchart TD
 
 ### Arena
 
-Savaş sayfası kullanıcının takımını seçtirir ve dövüşü başlatır. Kapı sade kalır. Sayfa açılınca takım listesi okunur. Bu okuma Takımlarım’ın listesiyle aynıdır. Başlatma `POST /api/battles` ile `{ teamId }` gider. Rakip, hesap ve sonuç aynı cevapta döner. Sayfa cevabı kendi içinde aralıklı oynatır. Ayrı oyun sayfası açılmaz. Formül ve puan bölüm 2’dedir.
+Savaş sayfası iki seçim ister. Oyuncu kendi takımını seçer. Ayrı listeden saldıracağı takımı seçer. Kendi takım okuması Takımlarım listesiyle aynıdır. Rakip listesi başka kullanıcıların 5’i dolu takımlarıdır. Milyon satır tek ekrana basılmaz. Arama metni ve `page` / `pageSize` bir `GET` ile bir sayfa getirir. Başlatma `POST /api/battles` ile `{ teamId, opponentTeamId }` gider. Bu cümle 3 Aralık 2026 kararıdır. Diskteki handler hâlâ yalnız `{ teamId }` okur ve en yakın gücü kendi seçer. O kod yarın bu gövdeye çekilecek. Hesap ve sonuç aynı cevapta döner. Sayfa cevabı kendi içinde aralıklı oynatır. Ayrı oyun sayfası açılmaz. Formül ve puan bölüm 2’dedir.
 
 Savaş geçmişi, kullanıcının başlattığı veya rakip olduğu bitmiş dövüşleri grid’de gösterir. İlk dilim çizilir. Listenin sonu görünürse sonraki dilim gelir. Her dilim `page` ve `pageSize` ile bir `GET` olur. ASP.NET bunu `Skip` ve `Take` ile okur. Karta basınca `GET /api/battles/{id}` olay listesini getirir.
 
 En güzel dövüşler `/arena/highlights` rotasındadır. Liste `IsHighlighted` işaretli dövüşleri okur. İşareti kim koyacağı sonraki iştir.
 
-- `/arena` — takım seç, başlat, oynat
+- `/arena` — kendi takımını ve rakip takımı seç, başlat, oynat
 - `/arena/history` — kişisel geçmiş
 - `/arena/highlights` — seçilmiş dövüşler
 - `/arena/battles/:id` — kayıtlı olay listesi
@@ -102,9 +102,11 @@ flowchart TD
   gecmis[SavasGecmisi]
   guzel[EnGuzelDovusler]
   takimlar[TakimListesi]
+  rakipler[RakipTakimListesi]
   kayit[DovusKaydi]
-  savas -->|"takimini sec ve baslat"| savas
-  savas -->|"listeyi okur"| takimlar
+  savas -->|"kendi takimini ve rakip takimi sec"| savas
+  savas -->|"kendi takimlarini okur"| takimlar
+  savas -->|"arama ve sayfa"| rakipler
   gecmis -->|"kaydirinca sonraki dilim"| gecmis
   gecmis -->|"karta tikla"| kayit
   guzel -->|"karta tikla"| kayit
@@ -153,13 +155,19 @@ flowchart TD
 
 ---
 
-## 2. Arena ve savaş — kilit (19 Ekim 2026)
+## 2. Arena ve savaş — kilit (19 Ekim 2026, rakip 3 Aralık 2026)
 
-Kod bu turda yazılmaz. Entity, migration, handler ve React sayfası “yaz” denince açılır.
+19 Ekim formülü duruyor: 5’e 5, iki vuruş, isabet karşılaştırması, puan, hesap tek `POST`. Rakip cümlesi 3 Aralık’ta değişti. Aşağıdaki “Takım ve rakip” bugünkü kuraldır. `CreateBattleCommandHandler` hâlâ 19 Ekim seçimini çalıştırır (`FindClosestOpponentTeamAsync`). Gövdeye `opponentTeamId` yarın girecek.
 
 ### Takım ve rakip
 
-İki taraf da savaşa 5 karakter gönderir. Takımda boş yer varsa `POST` 400 döner. Rakip, dövüşü başlatan handler’ın içindedir; kapıda kurulmaz. Önce başka kullanıcının 5’i dolu takımı seçilir. İki takımın `BaseHealth + BaseAttack + BaseTechnique` toplamı birbirine en yakın olan alınır. Kendi takımlar elenir. Böyle takım yoksa katalogdan 5 karakterlik sistem dizilimi kurulur. Sistem diziliminin takım satırı yoktur. Geçmişe düşer, puan yazmaz.
+İki taraf da savaşa 5 karakter gönderir. Takımda boş yer varsa `POST` 400 döner.
+
+Oyuncu iki takım seçer. `teamId` JWT’deki kullanıcının takımıdır ve 5 slot doludur. `opponentTeamId` başka bir kullanıcının takımıdır, tabloda vardır ve o da 5 slot doludur. Kendi takımına saldırmak 400’dür. Olmayan takım 404’tür. Sunucu aradan kurban seçmez. Gönderilen id’yi doğrular, sonra aynı simülatörü çalıştırır.
+
+Milyon kullanıcı tek listede gezdirilmez. Rakip ekranı arama + sayfa ile dolar. Oyuncu bir satıra basar. `POST` yalnız o iki `Guid`’i taşır.
+
+19 Ekim kuralı şuydu: handler, güç toplamı (`BaseHealth + BaseAttack + BaseTechnique`) en yakın dolu takımı seçer, yoksa katalogdan 5 karakterlik sistem dizilimi kurar, sistem dövüşü puan yazmaz. Bu kapıdan kalktı. `FindClosestOpponentTeamAsync` ve sistem dizilimi yedeği yarın bu `POST`’tan çıkar. İstenirse sonra ayrı bir “yakın rakip” isteği olur. Bu dilimin tek kapısı seçilen takımdır. Hedef seçilmeden dövüş açılmaz.
 
 Eğlenceli olan tüm dövüş sistemidir. Farklı evrenlerden karakterler aynı arenada kapışır. `Universe` yalnız eserin adıdır. Evren katsayısı yoktur. Güç karakter satırındaki sayılardadır.
 
@@ -192,9 +200,9 @@ WebSocket / SignalR bu dilimde yok. Sonra, olay modeli durduğu sürece aynı sa
 
 ### Sonuç ve puan
 
-`Battle` satırında başlatan kullanıcı, takımı, rakip kullanıcı (sistemde boş), tur sayısı, bitiş zamanı ve sonuç durur. Olay satırında tur, vuran yer, normal/teknik, hedef yer, sonuç (ıska, tam kaçınma, yarım darbe, tam darbe), hasar ve kalan can yazılır. Katalog değişince geçmiş bozulmasın diye ad, evren, yer, taraf ve yedi sayı o anda kopyalanır.
+`Battle` satırında başlatan kullanıcı, takımı, rakip kullanıcı, rakip takım, tur sayısı, bitiş zamanı ve sonuç durur. 3 Aralık kapısında rakip kullanıcı boş kalmaz. Eski satırlarda sistem dizilimi yüzünden boş kalmış olabilir. Olay satırında tur, vuran yer, normal/teknik, hedef yer, sonuç (ıska, tam kaçınma, yarım darbe, tam darbe), hasar ve kalan can yazılır. Katalog değişince geçmiş bozulmasın diye ad, evren, yer, taraf ve yedi sayı o anda kopyalanır.
 
-Kazanan 100 puan alır. Kaybeden 0 alır. Beraberlikte iki taraf 25 alır. Sistem dizilimine karşı puan yoktur.
+Kazanan 100 puan alır. Kaybeden 0 alır. Beraberlikte iki taraf 25 alır. 3 Aralık kapısı kullanıcı takımına karşıdır, ikisi de puanlar. Eski sistem dizilimi dövüşlerinde puan yoktu. O yedek bu kapıdan kalktı.
 
 ### Yol haritası konumu (19 Ekim)
 
@@ -280,9 +288,10 @@ Detay: `PROJE_MANTIGI.md`
 - [x] **Adım 40 (10 Kas)** — My Teams + Team Edit; katalog search; slot/katalogda AT…FORE
 - [x] Kart: kolon sabit, yükseklik resmin en-boy oranı. İş butonu info, geri linki default (`characters-page__back`), Sil danger. Bootstrap `btn` / `form-control` yok
 - [ ] Sil soluk kırmızı (`$red-dark`) — istenmişti, `CharactersPage.css` hâlâ canlı danger
-- [x] **Adım 41 (2 Ara)** — `BattleSimulator` + `CreateBattleCommandHandler`; rakip/sistem; puan; Scalar PvP (One Piece 5v5) doğrulandı. Domain/EF + POST kapısı önceki commit’lerdeydi
-- [ ] Dilim 5 devam: `GET /api/battles` + `{id}` + highlights; Arena FE playback
-- [ ] **Borç — event okunabilirlik (2 Ara):** `BattleEventDto` / olay satırında saldıran ve hedef **karakter adı** (ve net “kim → kime”) dursun; şimdi yalnız `attackerSide`/`Slot` + `fighters` ile birleştirmek gerekiyor. FE veya DTO genişletmesi
+- [x] **Adım 41 (2 Ara)** — `BattleSimulator` + `CreateBattleCommandHandler`; o gün rakip/sistem; puan; Scalar PvP (One Piece 5v5) doğrulandı. Domain/EF + POST kapısı önceki commit’lerdeydi. Rakip seçimi 3 Ara’da değişti; metot henüz duruyor
+- [x] **Adım 42 (3 Ara)** — `GET /api/battles` sayfalı (başlatan veya rakip); `GET /api/battles/{id}`; `BattleEventDto.AttackerName` / `TargetName`; `BattleEvent.Order` + migration `AddBattleEventOrder`. Scalar’da isimler OK. `Order` kolonunu doğrulayacak yeni `POST` henüz yok. Eski dövüş `7ad771b0-0a35-417b-a559-700593da2aff` satırlarında `Order` 0
+- [ ] **Yarın — rakip seçimi koda:** `CreateBattleRequest` / command’a `OpponentTeamId`. Sahip kontrolü yalnız `teamId`. Rakip takım var, dolu, başkasının. `FindClosestOpponentTeamAsync` bu kapıdan çıkar. Rakip listesi `GET` (arama + sayfa) henüz yok
+- [ ] Dilim 5 devam: highlights; Arena FE playback
 - [ ] Dashboard ekranı — sayfa modelinde; dövüş tablosundan sonra; giriş varsayılanı hâlâ `/characters`
 
 ## Karar notları
@@ -294,8 +303,9 @@ Detay: `PROJE_MANTIGI.md`
 - **UI dili (29 Eki):** Tüm kullanıcıya görünen metinler İngilizce olacak (sidebar, sayfa başlıkları, butonlar, hata mesajları, login/register). Şu an karışık (`Karakterler` TR, Users/Teams menüsü EN). i18n kütüphanesi şart değil; önce tek dil EN. Toplu çeviri ayrı dilimde.
 
 - **My Profile görsel (29 Eki):** Kapak yüksekliği ve avatar boyutu CSS’te sabit; resmi olmayan profil “boş” görünür. `avatarUrl` / kapak gelince doluluk artar, grid kolon genişliği aynı kalır. Activities yer tutucu (API yok).
-- **Dövüş kilidi (19 Eki):** 5 yer, rakip `POST` içinde, iki vuruş, isabet karşılaştırma (kura yok), beraberlik 25 puan, WebSocket sonra. Detay bölüm 2.
-- **Arena POST (2 Ara, Adım 41):** Hesap sunucuda tek istek; `events` side+slot. Kullanıcı notu: cevapta kim kime vurduğu isimle görünsün (sonraki dilim / DTO).
+- **Dövüş kilidi (19 Eki, rakip 3 Ara):** 5 yer, iki vuruş, isabet karşılaştırma (kura yok), beraberlik 25 puan, WebSocket sonra. Rakip artık handler’ın en yakın güç seçimi değil. Oyuncu kendi takımını ve saldıracağı takımı seçer. Liste arama + sayfa. Detay bölüm 2.
+- **Arena POST (2 Ara, Adım 41):** Hesap sunucuda tek istek. İsim borcu Adım 42’de kapandı: `AttackerName` / `TargetName`. `Order` aynı adımda. Oynatma sırası `TurnNumber` + `Sequence` ile kurulmaz. `Sequence` bir karakterin hareketinde 1 = Normal, 2 = Technique’dir.
+- **Rakip seçimi (3 Ara, kod yarın):** Öğrenme kapısı iki id. zoro robin’in takımını seçebilsin. 19 Ekim “sunucu seçer” cümlesi milyon satır yüzünden istemciye herkesi dökmek değildir. Seçim oyuncuda kalır, ekran bir sayfa gösterir, sunucu id’yi doğrular. `FindClosestOpponentTeamAsync` bu `POST`’ta kalmayacak.
 - **Dashboard (19 Eki):** Light Blue yerleşim, gerçek SQL + seed harita verisi; e-ticaretten önce ekran, dövüş tablosundan sonra implement.
 
 - Mega Grid yok; `CharacterCard` + sayfa CSS grid.
@@ -342,9 +352,11 @@ Detay: `PROJE_MANTIGI.md`
 ```
 ReactBattleArena — CHECKPOINT.md, PROJE_MANTIGI.md, PROJE_EKLEMELERI.md ve
 CursorMarkdowns/Sayfa-Modeli.md oku. Cursor yönlendirme; kod VS Code’da.
-Adım 36–41: profil; combat stats; search; Teams; Arena POST motor (Simulator+Handler).
-Dilim 5 yarıda: GET + FE + event’lere saldıran/hedef Name. Admin başkasını
-update şimdilik yok. Yetki JWT’de değil. Refresh ≠ permission.
+Adım 36–42: profil; combat stats; search; Teams; Arena POST; GET list/id;
+event isimleri ve Order. Rakip kilidi 3 Ara: oyuncu teamId + opponentTeamId
+seçer. Handler hâlâ en yakın gücü seçiyor; kod yarın. Highlights ve Arena FE
+yazılmadı. Admin başkasını update şimdilik yok. Yetki JWT’de değil.
+Refresh ≠ permission.
 ```
 ## Not düzeltme thread’i açılış cümlesi (kopyala)
 

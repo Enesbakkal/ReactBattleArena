@@ -45,7 +45,10 @@ public sealed record BattleEventDto(
     string StrikeKind,
     string HitResult,
     int Damage,
-    int TargetRemainingHealth);
+    int TargetRemainingHealth,
+    string AttackerName,
+    string TargetName,
+    int Order);
 
 public enum BattleOutcomeDto
 {

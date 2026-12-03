@@ -28,7 +28,8 @@ public sealed record SimEvent(
     StrikeKind StrikeKind,
     HitResult HitResult,
     int Damage,
-    int TargetRemainingHealth);
+    int TargetRemainingHealth,
+    int Order);
 
 public sealed record SimResult(
     BattleOutcome Outcome,
@@ -139,7 +140,8 @@ public static class BattleSimulator
             kind,
             hit,
             damage,
-            target.CurrentHealth));
+            target.CurrentHealth,
+            events.Count + 1));
     }
 
     private static HitResult ResolveHit(int accuracy, int foresight)

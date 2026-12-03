@@ -197,6 +197,9 @@ namespace ReactBattleArena.Infrastructure.Migrations
                     b.Property<int>("HitResult")
                         .HasColumnType("int");
 
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
                     b.Property<int>("Sequence")
                         .HasColumnType("int");
 
@@ -216,6 +219,8 @@ namespace ReactBattleArena.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BattleId", "Order");
 
                     b.HasIndex("BattleId", "TurnNumber", "Sequence");
 
