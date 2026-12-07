@@ -12,7 +12,7 @@
 - Kayıt ol / giriş yap
 - Karakter kataloğunu incele
 - Takımına karakter ekle
-- Arena'da kendi takımını ve saldıracağı takımı seç, savaş (3 Aralık 2026). Sunucu hedefi seçmez. Liste arama + sayfa ile gelir. Handler henüz en yakın gücü seçiyor; kod bir sonraki adım
+- Arena'da kendi takımıyla savaş. Rakibi sunucu seçer: en yakın güçteki dolu takım, yoksa sistem dizilimi
 - Kazanınca puan kazan
 - Puanları ödül kataloğunda (resim, figür vb.) harca
 
@@ -97,7 +97,7 @@ Admin rolüne seed edilir. Migration: `DropUserRoleColumn`.
 ### Faz 3 — Battle Arena
 - Takım oluşturma — Dilim 4 bitti
 - Savaş hesabı — `POST` motoru duruyor (Adım 41). Okuma, isim ve `Order` Adım 42
-- Rakip — 3 Aralık 2026: oyuncu `teamId` + `opponentTeamId` seçer. 19 Ekim’deki “en yakın güç / sistem dizilimi” bu kapıdan kalktı. Kod yarın
+- Eşleşme — sunucu, `BaseHealth + BaseAttack + BaseTechnique` toplamı en yakın dolu takımı seçer. 7 Aralık 2026: oyuncu rakip id’si göndermez. Sıradaki ders bu seçimin SQL’de bitmesi
 - Puan sistemi — kazanan 100, beraberlik 25. Bu kapı kullanıcı takımınadır
 
 ### Faz 4 — Ödül Sistemi

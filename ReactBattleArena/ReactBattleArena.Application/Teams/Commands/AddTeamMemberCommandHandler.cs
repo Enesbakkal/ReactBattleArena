@@ -19,18 +19,18 @@ public sealed class AddTeamMemberCommandHandler
         AddTeamMemberCommand request,
         CancellationToken cancellationToken)
     {
-        var teamExists = await _db.Teams.AnyAsync(
+        var team = await _db.Teams.FirstOrDefaultAsync(
             t => t.Id == request.TeamId && t.OwnerUserId == request.OwnerUserId,
             cancellationToken);
 
-        if (!teamExists)
+        if (team is null)
             return AddTeamMemberResult.TeamNotFound;
 
-        var characterExists = await _db.Characters.AnyAsync(
+        var character = await _db.Characters.FirstOrDefaultAsync(
             c => c.Id == request.CharacterId,
             cancellationToken);
 
-        if (!characterExists)
+        if (character is null)
             return AddTeamMemberResult.CharacterNotFound;
 
         var memberCount = await _db.TeamMembers.CountAsync(
@@ -63,6 +63,8 @@ public sealed class AddTeamMemberCommandHandler
 
         var member = TeamMember.Create(request.TeamId, request.CharacterId, request.SlotIndex);
         _db.TeamMembers.Add(member);
+        var power = character.BaseHealth + character.BaseAttack + character.BaseTechnique;
+        team.AddMemberPower(power);
         await _db.SaveChangesAsync(cancellationToken);
         return AddTeamMemberResult.Ok;
     }

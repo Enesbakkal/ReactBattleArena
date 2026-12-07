@@ -174,63 +174,105 @@ public sealed class CreateBattleCommandHandler
             ToDetailDto(battle, myMembers, myChars, opponentLineup, sim));
     }
 
+    #region Rakip seçimi — tek SELECT
+    // İlk await tek SELECT olur. Join üç tabloyu bağlar.
+    // Where senin takımlarını eler. GroupBy aynı TeamId satırlarını bir grup yapar.
+    // Alttaki Where(g => g.Count() == 5) SQL’de HAVING COUNT(*) = 5 olur.
+    // Sum, PowerSum ile aynı üç kolonu toplar: BaseHealth + BaseAttack + BaseTechnique.
+    // OrderBy(Math.Abs(...)) sunucuda ORDER BY ABS(toplam - @myPower) olur.
+    // FirstOrDefaultAsync buna TOP 1 ekler. closest null ise Handle sistem dizilimini kurar.
+    //
+    // Eski metot fark eşitse listede ilk gördüğünü tutuyordu. O sıra ORDER BY olmadığı için sabit değildi.
+    // ThenBy(x => x.TeamId) eşitlikte küçük Guid’i seçer. Güçler farklıysa sonuç değişmez.
+    // Şu anki veride zoro’nun tek rakibi robin’dir. teamId 3058bfea-c5bc-4f82-8c64-8f87ba531959 gider.
+    //
+    // İkinci ve üçüncü sorgu yalnız kazananın üyelerini ve karakterlerini okur.
+    // Soru sayısı takım sayısıyla artmaz. Üç sorguda kalır.
+    // LoadCharactersAsync ve PowerSum durur. myPower Handle içinde hesaplanır, sorguya parametre iner.
+    #endregion
     private async Task<(Guid TeamId, Guid OwnerUserId, List<(int Slot, Character Char)> Lineup)?> FindClosestOpponentTeamAsync(
-        Guid initiatorUserId,
-        int myPower,
-        CancellationToken cancellationToken)
+    Guid initiatorUserId,
+    int myPower,
+    CancellationToken cancellationToken)
     {
-        // GroupBy: aynı TeamId’ye sahip üyelik satırları bir grup olur.
-        // g = bir grubun kendisi (IGrouping<Guid, TeamMember>): g.Key = TeamId, g.Count() = üye sayısı.
-        // Yalnız 5 üyeli takım id’leri kalır.
-        var fullTeamIds = await _db.TeamMembers
-            .GroupBy(m => m.TeamId)
+        // Tek SQL: üyelik + karakter + takım join, 5 kişilik grup, güç toplamı,
+        // |toplam - benimGücüm| artan, eşitlikte küçük TeamId.
+        // FirstOrDefault uygulamaya yalnız kazanan satırı taşır. Aday yoksa null.
+        // Join satır üretir, gruplamaz. TeamMembers solda, Characters sağda.
+        // Anahtarlar m.CharacterId ve c.Id. Eşit olanlar eşleşir.
+        // (m, c) => new { m, c }: eşleşen üye ve karakter tek satırda durur.
+        // Karakteri silinmiş üye eşleşmez, satır düşer. Bu iç join’dir.
+        var closest = await _db.TeamMembers
+            .Join(
+                _db.Characters,
+                m => m.CharacterId,
+                c => c.Id,
+                (m, c) => new { m, c })
+            // Bu satırın tipi { m, c }. İkinci Join onu x diye alır.
+            // x.m.TeamId ile Teams.Id eşleşir. Takım satırı t olur.
+            // new { x.m, x.c, t } üç parçayı düzler. Sonraki Where x.t.OwnerUserId okur.
+            // Bir takımın 5 üyesi burada 5 satırdır. GroupBy onları TeamId ile toplar.
+            .Join(
+                _db.Teams,
+                x => x.m.TeamId,
+                t => t.Id,
+                (x, t) => new { x.m, x.c, t })
+            // OwnerUserId JWT’deki kullanıcıya eşit olan satırlar elenir.
+            // Kendi takımların aday olmaz. Başkasının 5 satırı durur.
+            .Where(x => x.t.OwnerUserId != initiatorUserId)
+            // Grup anahtarı TeamId + OwnerUserId. Aynı takımın 5 satırı tek grup olur.
+            // g.Key bu iki alanı taşır. g’nin elemanları hâlâ { m, c, t } satırlarıdır.
+            .GroupBy(x => new { TeamId = x.m.TeamId, x.t.OwnerUserId })
+            // Grup oluştuktan sonraki Where, SQL’de HAVING’dir. WHERE satırı eler, HAVING grubu eler.
+            // Count 5 değilse takım eksiktir, yarışa girmez. Team.SlotCount sabiti 5’tir.
             .Where(g => g.Count() == Team.SlotCount)
-            .Select(g => g.Key)
-            .ToListAsync(cancellationToken);
+            // Her gruptan tek satır çıkar. Power, o gruptaki karakterlerin üç kolonunun toplamıdır.
+            // PowerSum ile aynı ifade: BaseHealth + BaseAttack + BaseTechnique.
+            // x.c, grubun içindeki satırın karakteridir. g.Sum o satırları toplar.
+            .Select(g => new
+            {
+                g.Key.TeamId,
+                g.Key.OwnerUserId,
+                Power = g.Sum(x => x.c.BaseHealth + x.c.BaseAttack + x.c.BaseTechnique)
+            })
+            // myPower Handle’da senin takımından hesaplandı, buraya parametre geldi.
+            // Abs farkın eksi olmasını engeller. 90 ile 110, 100’e aynı uzaklıktadır.
+            // ThenBy eşit farkta küçük TeamId’yi seçer. Eski döngünün “ilk gördüğüm” sırası sabit değildi.
+            .OrderBy(x => Math.Abs(x.Power - myPower))
+            .ThenBy(x => x.TeamId)
+            // TOP 1. Hiç grup kalmadıysa closest null olur. Handle o zaman sistem dizilimini kurar.
+            .FirstOrDefaultAsync(cancellationToken);
 
-        var teams = await _db.Teams
-            .Where(t => t.OwnerUserId != initiatorUserId && fullTeamIds.Contains(t.Id))
-            .ToListAsync(cancellationToken);
-
-        // best: nullable value tuple. Tip = (TeamId, OwnerUserId, Lineup, Diff)?
-        // Başta null = henüz aday yok. Her daha yakın güç farkında (Diff küçük) üzerine yazılır.
-        // Metot dönüşü Lineup’lı üçlü; Diff yalnız seçim içindir, dışarı dönmez.
-        (Guid TeamId, Guid OwnerUserId, List<(int Slot, Character Char)> Lineup, int Diff)? best = null;
-
-        foreach (var t in teams)
-        {
-            var members = await _db.TeamMembers
-                .Where(m => m.TeamId == t.Id)
-                .OrderBy(m => m.SlotIndex)
-                .ToListAsync(cancellationToken);
-
-            var chars = await LoadCharactersAsync(
-                members.Select(m => m.CharacterId),
-                cancellationToken);
-
-            if (chars.Count != Team.SlotCount)
-                continue;
-
-            var power = PowerSum(members.Select(m => chars[m.CharacterId]));
-            // chars tipi Dictionary<Guid, Character>.Anahtar CharacterId, değer Character.
-            // chars[m.CharacterId] = bu üyenin CharacterId anahtarıyla Dictionary’den Character kaydını al.
-            var diff = Math.Abs(power - myPower);
-            var lineup = members.Select(m => (m.SlotIndex, chars[m.CharacterId])).ToList();
-
-            // best nasıl seçilir:
-            // best null iken (ilk geçerli takım) koşul true → best bu takım olur.
-            // Sonraki takımda diff < best.Value.Diff ise best bu yenisiyle değişir.
-            // Örnek: myPower 100; A Diff=40, B Diff=10, C Diff=25 → sırayla A, sonra B (10<40), C atlanır (25<10 değil) → best = B.
-            // Diff eşitse < false → eski best kalır.
-            if (best is null || diff < best.Value.Diff)
-                best = (t.Id, t.OwnerUserId, lineup, diff);
-        }
-
-        // Hiç geçerli takım yoksa best null kaldı → sistem dizilimi.
-        if (best is null)
+        // closest bu sorgunun satır tipi. Aday grup yoksa null.
+        // return null, metodun (TeamId, OwnerUserId, Lineup)? dönüşünü boş bırakır.
+        // Handle’da opponentPick is not null false olur ve sistem dizilimi kurulur.
+        if (closest is null)
             return null;
 
-        return (best.Value.TeamId, best.Value.OwnerUserId, best.Value.Lineup);
+        // İkinci sorgu. WHERE TeamId = kazanan. ORDER BY SlotIndex yer numarasını 0..4 dizer.
+        // Join yok. Tek takımın üyelik satırları.
+        var members = await _db.TeamMembers
+            .Where(m => m.TeamId == closest.TeamId)
+            .OrderBy(m => m.SlotIndex)
+            .ToListAsync(cancellationToken);
+
+        // Üçüncü sorgu LoadCharactersAsync içinde. WHERE Id IN (bu beş CharacterId).
+        // Dönüş Dictionary<Guid, Character>. Anahtar CharacterId.
+        var chars = await LoadCharactersAsync(
+            members.Select(m => m.CharacterId),
+            cancellationToken);
+
+        // İlk SELECT 5 saymıştı. Arada karakter silindiyse sözleşme bozulur, yine null.
+        // Handle bu null’u da sistem dizilimi sanır.
+        if (chars.Count != Team.SlotCount)
+            return null;
+
+        // (SlotIndex, Character) çifti. Handle oppFighters’ı bu listeden kurar.
+        var lineup = members
+            .Select(m => (m.SlotIndex, chars[m.CharacterId]))
+            .ToList();
+
+        return (closest.TeamId, closest.OwnerUserId, lineup);
     }
 
     private async Task<Dictionary<Guid, Character>> LoadCharactersAsync(

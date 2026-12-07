@@ -424,11 +424,10 @@ Dilim 5 hesap katmanı. Kapı (command/validator/controller) ve domain tablolar�
 - [x] `CreateBattleCommandHandler`: 5 slot, en yakın rakip takım veya sistem dizilimi, `Battle`/`BattleFighter`/`BattleEvent`, puan (sistemde yok), tek `SaveChanges`
 - [x] Scalar PvP testi (One Piece 5v5, `isSystemOpponent: false`, `OpponentWin` vb.)
 - [x] Sonraki okuma ve isim borcu Adım 42’ye geçti
-- Rakip seçimi o gün handler içindeydi (en yakın güç, yoksa sistem dizilimi). 3 Aralık’ta bu kural değişti. Metot duruyor, yarın bu kapıdan çıkacak
 
-### Adım 42 — Arena GET, isim, Order, rakip kararı (3 Aralık 2026)
+### Adım 42 — Arena GET, isim, Order (3 Aralık 2026)
 
-Okuma ve olay sırası diske indi. Rakip kuralı yazıldı, handler’a henüz girmedi.
+Okuma ve olay sırası diske indi. Rakip kuralı değişmedi: en yakın güç, yoksa sistem dizilimi.
 
 - [x] `GetMyBattlesQuery`: sayfa 1–100, başlatan veya rakip, `CreatedAtUtc` azalan
 - [x] `GetBattleByIdQuery`: görünürlük başlatan / rakip / `IsHighlighted`; olaylar `OrderBy(e => e.Order)`; isimler fighter kopyasından
@@ -436,8 +435,7 @@ Okuma ve olay sırası diske indi. Rakip kuralı yazıldı, handler’a henüz g
 - [x] `BattleEvent.Order` + migration `20261203130715_AddBattleEventOrder` (uygulandı). `Sequence` global sıra değil: bir hareketin içinde 1 = Normal, 2 = Technique
 - [x] Scalar `GET` isimleri OK (Sanji → Kid vb.)
 - [ ] `Order` için yeni `POST` doğrulaması açık. Eski dövüş `7ad771b0-…` satırlarında `Order` 0’dır, onunla sıra bakılmaz
-- [x] Karar: oyuncu `teamId` ve `opponentTeamId` seçer. Sunucu en yakın gücü seçmez. Rakip listesi arama + `page` / `pageSize`. Milyon satır tek ekrana basılmaz. Kendi takımına saldırı 400, olmayan takım 404
-- [ ] Yarın kod: request/command’a `OpponentTeamId`, sahip kontrolü yalnız kendi takımında, `FindClosestOpponentTeamAsync` bu `POST`’tan çıkar, rakip takım listesi `GET`
+- [ ] Sonraki ders: `FindClosestOpponentTeamAsync` aynı kuralı SQL’de bitirsin. `foreach` ve takım başına sorgu ölçek değil
 - [ ] Sonraki: highlights; Arena FE oynatma
 
 ### Güvenlik & Git
@@ -467,7 +465,8 @@ Okuma ve olay sırası diske indi. Rakip kuralı yazıldı, handler’a henüz g
 - [x] Teams FE + güç gösterimi (Adım 40)
 - [x] Arena POST motor Simulator + Handler (Adım 41)
 - [x] Arena GET list + `{id}` + isim + `Order` (Adım 42). `Order`’lı yeni POST testi açık
-- [ ] Rakip seçimini koda geçir: `{ teamId, opponentTeamId }` (kilit 3 Ara, handler hâlâ en yakın güç)
+- [x] `FindClosestOpponentTeamAsync` tek SELECT (7 Ara). `POST` `0d3b6408-…` doğruladı
+- [ ] `Teams.MemberCount` + `Teams.PowerSum` (sorgu henüz bu kolonları okumaz)
 - [ ] Arena FE + highlights
 - [ ] UI string’leri toplu EN (sidebar Karakterler vb.)
 - [ ] Liste yükleme 3–4 sn gecikmesi (inceleme)
@@ -750,8 +749,13 @@ Okuma ve olay sırası diske indi. Rakip kuralı yazıldı, handler’a henüz g
 ### 3 Aralık 2026
 
 - Adım 42: `GET /api/battles` + `{id}`; `AttackerName` / `TargetName`; `BattleEvent.Order` + migration `AddBattleEventOrder`
-- Karar: 19 Ekim “handler en yakın takımı seçer, yoksa sistem dizilimi” kalktı. Oyuncu kendi takımını ve saldıracağı takımı seçer. Liste arama + sayfa. Kod yarın. `FindClosestOpponentTeamAsync` hâlâ çalışıyor
 - Açık: `Order`’ı doğrulayan yeni `POST` yok. Eski dövüş satırlarında `Order` 0
+
+### 7 Aralık 2026
+
+- 3 Aralık’ta yazılan “oyuncu `opponentTeamId` seçer” kararı geri alındı. Gövde `{ teamId }` kalır. Rakibi `FindClosestOpponentTeamAsync` seçer
+- Sıradaki ders o metodun ölçeği: milyon takımda adayları belleğe çekip `foreach` ile sormak yerine en yakın gücü SQL’de bulmak
+- Aynı gün metot tek `SELECT` oldu. Scalar `POST` `0d3b6408-def7-4779-9238-6b73e083e3e9`: rakip robin’in takımı, `Order` 1–92, OpponentWin. Sıradaki: `Teams.MemberCount` ve `PowerSum`
 
 ---
 
@@ -829,7 +833,7 @@ Okuma ve olay sırası diske indi. Rakip kuralı yazıldı, handler’a henüz g
 ## Faz 5 — Battle Arena
 
 - [x] Takım modülü domain + API + FE (Adım 39–40 / Dilim 4)
-- [x] Arena `POST` motor + puan (Adım 41). Eşleşme kuralı 3 Ara’da değişti: oyuncu rakip takımı seçer, kod yarın
+- [x] Arena `POST` motor + puan (Adım 41). Rakip sunucuda: en yakın güç, yoksa sistem dizilimi
 - [x] Savaş geçmişi API: `GET /api/battles` + `{id}` (Adım 42)
 - [ ] Oynatma (Arena FE) + highlights
 

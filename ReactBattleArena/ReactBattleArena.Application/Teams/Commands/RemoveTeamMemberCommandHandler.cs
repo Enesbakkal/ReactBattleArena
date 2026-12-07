@@ -18,11 +18,11 @@ public sealed class RemoveTeamMemberCommandHandler
         RemoveTeamMemberCommand request,
         CancellationToken cancellationToken)
     {
-        var teamExists = await _db.Teams.AnyAsync(
-            t => t.Id == request.TeamId && t.OwnerUserId == request.OwnerUserId,
-            cancellationToken);
+        var team = await _db.Teams.FirstOrDefaultAsync(
+    t => t.Id == request.TeamId && t.OwnerUserId == request.OwnerUserId,
+    cancellationToken);
 
-        if (!teamExists)
+        if (team is null)
             return false;
 
         var member = await _db.TeamMembers.FirstOrDefaultAsync(
@@ -32,7 +32,13 @@ public sealed class RemoveTeamMemberCommandHandler
         if (member is null)
             return false;
 
+        var character = await _db.Characters.FirstAsync(
+            c => c.Id == member.CharacterId,
+            cancellationToken);
+
+        var power = character.BaseHealth + character.BaseAttack + character.BaseTechnique;
         _db.TeamMembers.Remove(member);
+        team.RemoveMemberPower(power);
         await _db.SaveChangesAsync(cancellationToken);
         return true;
     }

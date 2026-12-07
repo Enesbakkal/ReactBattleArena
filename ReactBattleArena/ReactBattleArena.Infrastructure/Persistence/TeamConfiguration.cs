@@ -14,6 +14,9 @@ public sealed class TeamConfiguration : IEntityTypeConfiguration<Team>
 
         builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
         builder.HasIndex(x => x.OwnerUserId);
+        builder.HasIndex(x => new { x.MemberCount, x.PowerSum });
+        // İndeks, dolu takımların güç sırasında duracağı yerdir. ABS(PowerSum - benimGücüm) tek indeksle zıplanamaz.
+        // Gücü büyük eşit olanların ilki ve küçük olanların ilki. Uygulama o iki satırdan yakını seçer
 
         builder.HasOne<User>()
             .WithMany()

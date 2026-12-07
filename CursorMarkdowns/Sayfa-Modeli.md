@@ -92,13 +92,13 @@ flowchart TD
 
 ## Arena
 
-Savaş sayfası iki seçim ister. Oyuncu kendi takımını seçer. Ayrı listeden saldıracağı takımı seçer. Kendi takım okuması Takımlarım listesiyle aynıdır. Rakip listesi başka kullanıcıların dolu takımlarıdır. Arama ve `page` / `pageSize` bir sayfa getirir. Milyon satır tek ekrana basılmaz. Başlatma `POST /api/battles` ile `{ teamId, opponentTeamId }` gider. Bu 3 Aralık 2026 kararıdır. Diskteki handler hâlâ yalnız `{ teamId }` okur. Hesap ve sonuç aynı cevapta döner. Sayfa cevabı kendi içinde aralıklı oynatır. Ayrı oyun sayfası açılmaz. Formül, puan ve WebSocket kararı `CHECKPOINT.md` bölüm 2’dedir.
+Savaş sayfası kullanıcının takımını seçtirir ve dövüşü başlatır. Kapı sade kalır. Sayfa açılınca takım listesi okunur. Bu okuma Takımlarım’ın listesiyle aynıdır. Başlatma `POST /api/battles` ile `{ teamId }` gider. Rakibi sunucu seçer. Hesap ve sonuç aynı cevapta döner. Sayfa cevabı kendi içinde aralıklı oynatır. Ayrı oyun sayfası açılmaz. Formül, puan ve WebSocket kararı `CHECKPOINT.md` bölüm 2’dedir.
 
 Savaş geçmişi, kullanıcının başlattığı veya rakip olduğu bitmiş dövüşleri grid’de gösterir. İlk dilim çizilir. Listenin sonu görünürse sonraki dilim gelir. Her dilim `page` ve `pageSize` ile bir `GET` olur. ASP.NET bunu `Skip` ve `Take` ile okur. Karta basınca `GET /api/battles/{id}` olay listesini getirir.
 
 En güzel dövüşler `/arena/highlights` rotasındadır. Liste `IsHighlighted` işaretli dövüşleri okur. İşareti kim koyacağı sonraki iştir.
 
-- `/arena` — kendi takımını ve rakip takımı seç, başlat, oynat
+- `/arena` — takım seç, başlat, oynat
 - `/arena/history` — kişisel geçmiş
 - `/arena/highlights` — seçilmiş dövüşler
 - `/arena/battles/:id` — kayıtlı olay listesi
@@ -110,10 +110,8 @@ flowchart TD
   guzel[EnGuzelDovusler]
   takimlar[TakimListesi]
   kayit[DovusKaydi]
-  rakipler[RakipTakimListesi]
-  savas -->|"kendi takimini ve rakip takimi sec"| savas
-  savas -->|"kendi takimlarini okur"| takimlar
-  savas -->|"arama ve sayfa"| rakipler
+  savas -->|"takimini sec ve baslat"| savas
+  savas -->|"listeyi okur"| takimlar
   gecmis -->|"kaydirinca sonraki dilim"| gecmis
   gecmis -->|"karta tikla"| kayit
   guzel -->|"karta tikla"| kayit
@@ -160,12 +158,12 @@ flowchart TD
   grid -->|"karta tikla"| sayfa
 ```
 
-## Arena ve savaş — kilit özeti (19 Ekim 2026, rakip 3 Aralık 2026)
+## Arena ve savaş — kilit özeti (19 Ekim 2026)
 
 Ayrıntı `CHECKPOINT.md` bölüm 2’dedir. Kısa özet:
 
-- 5’e 5; boş takım 400. Rakibi oyuncu seçer: `{ teamId, opponentTeamId }`. Liste arama + sayfa. Sunucu en yakın gücü seçmez. Kod yarın. 19 Ekim’deki sistem dizilimi bu kapıdan kalktı.
+- 5’e 5; boş takım 400; rakip `POST` içinde (en yakın güçteki kullanıcı takımı, yoksa sistem dizilimi). Oyuncu rakip id’si göndermez.
 - İki vuruş: `BaseAttack` sonra `BaseTechnique`. Isabet: `BaseAccuracy` vs `BaseForesight` (kura yok).
 - Hesap tek `POST` cevabında; oynatma React aralığı. WebSocket / SignalR sonra.
-- Kazanan 100, beraberlik 25. Bu kapı iki kullanıcı takımıdır.
-- `GET /api/battles` ve `{id}` duruyor. Olayda isim ve `Order` var (Adım 42). Highlights ve Arena FE yok.
+- Kazanan 100, beraberlik 25, sistem dizilimine karşı puan yok.
+- Sıradaki ders: `FindClosestOpponentTeamAsync` aynı seçimi SQL’de yapsın. Highlights ve Arena FE yok.
