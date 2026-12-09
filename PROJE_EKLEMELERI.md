@@ -466,7 +466,7 @@ Okuma ve olay sırası diske indi. Rakip kuralı değişmedi: en yakın güç, y
 - [x] Arena POST motor Simulator + Handler (Adım 41)
 - [x] Arena GET list + `{id}` + isim + `Order` (Adım 42). `Order`’lı yeni POST testi açık
 - [x] `FindClosestOpponentTeamAsync` tek SELECT (7 Ara). `POST` `0d3b6408-…` doğruladı
-- [ ] `Teams.MemberCount` + `Teams.PowerSum` (sorgu henüz bu kolonları okumaz)
+- [x] `Teams.MemberCount` + `PowerSum`: iki `TOP 1` seçim, Add/Remove, karakter `Update` farkı (9 Ara). Highlights henüz yok
 - [ ] Arena FE + highlights
 - [ ] UI string’leri toplu EN (sidebar Karakterler vb.)
 - [ ] Liste yükleme 3–4 sn gecikmesi (inceleme)

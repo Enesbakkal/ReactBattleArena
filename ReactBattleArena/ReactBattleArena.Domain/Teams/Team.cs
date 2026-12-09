@@ -31,6 +31,13 @@ public sealed class Team
     // Create bu alanlara dokunmaz. Yeni takım 0 üye ve 0 güçle başlar. power parametresi üç kolonun toplamıdır: BaseHealth + BaseAttack + BaseTechnique.
     // Team karakter satırını tanımaz. Handler karakteri okur, toplamı bu metoda verir. 
 
+    public void AdjustPowerSum(int delta)
+    {
+        PowerSum += delta;
+        // delta yeni güç eksi eski güçtür. Saldırı 10 artarsa delta 10’dur. 10 azalırsa delta -10’dur.
+        // AddMemberPower burada kullanılmaz. O metot MemberCount değerini de bir artırır.
+    }
+
     public static Team Create(Guid ownerUserId, string name, DateTime utcNow)
     {
         return new Team

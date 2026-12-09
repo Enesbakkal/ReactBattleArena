@@ -15,6 +15,7 @@ public sealed class BattleFighterConfiguration : IEntityTypeConfiguration<Battle
 
         builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
         builder.Property(x => x.Universe).IsRequired().HasMaxLength(100);
+        builder.Property(x => x.ImageUrl).HasMaxLength(500);
 
         builder.HasOne<Battle>()
             .WithMany()

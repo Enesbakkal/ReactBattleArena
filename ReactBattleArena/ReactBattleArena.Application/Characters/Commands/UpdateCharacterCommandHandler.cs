@@ -21,6 +21,8 @@ public sealed class UpdateCharacterCommandHandler : IRequestHandler<UpdateCharac
         if (entity is null)
             return false; // controller 404 yazar
 
+        var oldPower = entity.BaseHealth + entity.BaseAttack + entity.BaseTechnique;
+
         entity.Update(
             request.Name,
             request.Universe,
@@ -34,6 +36,27 @@ public sealed class UpdateCharacterCommandHandler : IRequestHandler<UpdateCharac
             request.BaseAccuracy,
             request.BaseForesight,
             request.ImageUrl);
+
+        var newPower = entity.BaseHealth + entity.BaseAttack + entity.BaseTechnique;
+        var delta = newPower - oldPower;
+
+        if (delta != 0)
+        {
+            // oldPower, Update çağrılmadan okunur. Update karakterin üstündeki sayıları değiştirir.
+            // delta 0 ise isim, savunma veya hız değişmiştir. Takım sorgusu atılmaz. delta 0 değilse bu karakterin üye olduğu her takımın PowerSum değeri aynı fark kadar kayar.
+            // Bir karakter bir takımda tek satırdır. SaveChangesAsync karakteri ve takım satırlarını birlikte yazar.
+            var teamIds = await _db.TeamMembers
+                .Where(m => m.CharacterId == entity.Id)
+                .Select(m => m.TeamId)
+                .ToListAsync(cancellationToken);
+
+            var teams = await _db.Teams
+                .Where(t => teamIds.Contains(t.Id))
+                .ToListAsync(cancellationToken);
+
+            foreach (var team in teams)
+                team.AdjustPowerSum(delta);
+        }
 
         await _db.SaveChangesAsync(cancellationToken);
         return true;

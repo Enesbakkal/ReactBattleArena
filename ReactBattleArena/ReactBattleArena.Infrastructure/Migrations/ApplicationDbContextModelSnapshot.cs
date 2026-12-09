@@ -262,6 +262,10 @@ namespace ReactBattleArena.Infrastructure.Migrations
                     b.Property<Guid?>("CharacterId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)

@@ -1,0 +1,56 @@
+.page {
+  padding: 8px 4px 24px;
+  width: 100%;
+}
+
+.teams {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fighter {
+  background: #1c2146;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.portrait {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #121435;
+  border-radius: 6px;
+}
+
+.name {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.hp {
+  margin: 4px 0 0;
+  font-size: 12px;
+}

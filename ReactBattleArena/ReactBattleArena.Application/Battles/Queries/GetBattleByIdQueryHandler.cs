@@ -51,7 +51,8 @@ public sealed class GetBattleByIdQueryHandler
                 f.BaseHealth,
                 f.BaseTechnique,
                 f.BaseAccuracy,
-                f.BaseForesight))
+                f.BaseForesight,
+                f.ImageUrl))
             .ToListAsync(cancellationToken);
 
         var events = await _db.BattleEvents

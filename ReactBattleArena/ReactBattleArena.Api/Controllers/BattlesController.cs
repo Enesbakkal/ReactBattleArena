@@ -75,6 +75,20 @@ public sealed class BattlesController : ControllerBase
     //ASP.NET eşlemesi: GET https://localhost:7275/api/battles?page=1&pageSize=20 + Bearer.
     //Dün yazdığın PvP dövüşü bu listede durmalı: sen başlatansan InitiatorUserId senin. Karşı kullanıcıyla login olursan aynı satır onun listesinde de çıkar, çünkü OpponentUserId odur.
 
+    [HttpGet("highlights")]
+    [ProducesResponseType(typeof(IReadOnlyList<BattleSummaryDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<BattleSummaryDto>>> GetHighlights(
+    [FromQuery] int page = 1,
+    [FromQuery] int pageSize = 20,
+    CancellationToken cancellationToken = default)
+    {
+        var result = await _mediator.Send(
+            new GetHighlightedBattlesQuery(page, pageSize),
+            cancellationToken);
+
+        return Ok(result);
+    }
+
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(BattleDetailDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

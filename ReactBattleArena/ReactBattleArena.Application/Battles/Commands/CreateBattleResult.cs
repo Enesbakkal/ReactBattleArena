@@ -33,7 +33,8 @@ public sealed record BattleFighterDto(
     int BaseHealth,
     int BaseTechnique,
     int BaseAccuracy,
-    int BaseForesight);
+    int BaseForesight,
+    string? ImageUrl);
 
 public sealed record BattleEventDto(
     int TurnNumber,

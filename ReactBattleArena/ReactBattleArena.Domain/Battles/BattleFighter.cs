@@ -22,6 +22,7 @@ public sealed class BattleFighter
     public int BaseTechnique { get; private set; }
     public int BaseAccuracy { get; private set; }
     public int BaseForesight { get; private set; }
+    public string? ImageUrl { get; private set; }
 
     public static BattleFighter Create(
         Guid battleId,
@@ -37,7 +38,8 @@ public sealed class BattleFighter
         int baseHealth,
         int baseTechnique,
         int baseAccuracy,
-        int baseForesight)
+        int baseForesight, 
+        string? imageUrl)
     {
         if (slotIndex < 0 || slotIndex >= 5)
             throw new ArgumentOutOfRangeException(nameof(slotIndex));
@@ -58,6 +60,7 @@ public sealed class BattleFighter
             BaseTechnique = baseTechnique,
             BaseAccuracy = baseAccuracy,
             BaseForesight = baseForesight,
+            ImageUrl = imageUrl,
         };
     }
 }

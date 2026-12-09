@@ -174,74 +174,47 @@ public sealed class CreateBattleCommandHandler
             ToDetailDto(battle, myMembers, myChars, opponentLineup, sim));
     }
 
-    #region Rakip seçimi — tek SELECT
-    // İlk await tek SELECT olur. Join üç tabloyu bağlar.
-    // Where senin takımlarını eler. GroupBy aynı TeamId satırlarını bir grup yapar.
-    // Alttaki Where(g => g.Count() == 5) SQL’de HAVING COUNT(*) = 5 olur.
-    // Sum, PowerSum ile aynı üç kolonu toplar: BaseHealth + BaseAttack + BaseTechnique.
-    // OrderBy(Math.Abs(...)) sunucuda ORDER BY ABS(toplam - @myPower) olur.
-    // FirstOrDefaultAsync buna TOP 1 ekler. closest null ise Handle sistem dizilimini kurar.
-    //
-    // Eski metot fark eşitse listede ilk gördüğünü tutuyordu. O sıra ORDER BY olmadığı için sabit değildi.
-    // ThenBy(x => x.TeamId) eşitlikte küçük Guid’i seçer. Güçler farklıysa sonuç değişmez.
-    // Şu anki veride zoro’nun tek rakibi robin’dir. teamId 3058bfea-c5bc-4f82-8c64-8f87ba531959 gider.
-    //
-    // İkinci ve üçüncü sorgu yalnız kazananın üyelerini ve karakterlerini okur.
-    // Soru sayısı takım sayısıyla artmaz. Üç sorguda kalır.
-    // LoadCharactersAsync ve PowerSum durur. myPower Handle içinde hesaplanır, sorguya parametre iner.
+    #region Rakip seçimi — Teams.PowerSum
+    // Aday Teams satırıdır. MemberCount 5 ve sahip başkası.
+    // İki TOP 1: PowerSum >= myPower olanın en küçüğü, PowerSum < myPower olanın en büyüğü.
+    // Küçük |PowerSum - myPower| kazanır. Eşitlikte küçük TeamId.
+    // Üye ve karakter sorgusu yalnız kazanan takım için çalışır.
     #endregion
     private async Task<(Guid TeamId, Guid OwnerUserId, List<(int Slot, Character Char)> Lineup)?> FindClosestOpponentTeamAsync(
     Guid initiatorUserId,
     int myPower,
     CancellationToken cancellationToken)
     {
-        // Tek SQL: üyelik + karakter + takım join, 5 kişilik grup, güç toplamı,
-        // |toplam - benimGücüm| artan, eşitlikte küçük TeamId.
-        // FirstOrDefault uygulamaya yalnız kazanan satırı taşır. Aday yoksa null.
-        // Join satır üretir, gruplamaz. TeamMembers solda, Characters sağda.
-        // Anahtarlar m.CharacterId ve c.Id. Eşit olanlar eşleşir.
-        // (m, c) => new { m, c }: eşleşen üye ve karakter tek satırda durur.
-        // Karakteri silinmiş üye eşleşmez, satır düşer. Bu iç join’dir.
-        var closest = await _db.TeamMembers
-            .Join(
-                _db.Characters,
-                m => m.CharacterId,
-                c => c.Id,
-                (m, c) => new { m, c })
-            // Bu satırın tipi { m, c }. İkinci Join onu x diye alır.
-            // x.m.TeamId ile Teams.Id eşleşir. Takım satırı t olur.
-            // new { x.m, x.c, t } üç parçayı düzler. Sonraki Where x.t.OwnerUserId okur.
-            // Bir takımın 5 üyesi burada 5 satırdır. GroupBy onları TeamId ile toplar.
-            .Join(
-                _db.Teams,
-                x => x.m.TeamId,
-                t => t.Id,
-                (x, t) => new { x.m, x.c, t })
-            // OwnerUserId JWT’deki kullanıcıya eşit olan satırlar elenir.
-            // Kendi takımların aday olmaz. Başkasının 5 satırı durur.
-            .Where(x => x.t.OwnerUserId != initiatorUserId)
-            // Grup anahtarı TeamId + OwnerUserId. Aynı takımın 5 satırı tek grup olur.
-            // g.Key bu iki alanı taşır. g’nin elemanları hâlâ { m, c, t } satırlarıdır.
-            .GroupBy(x => new { TeamId = x.m.TeamId, x.t.OwnerUserId })
-            // Grup oluştuktan sonraki Where, SQL’de HAVING’dir. WHERE satırı eler, HAVING grubu eler.
-            // Count 5 değilse takım eksiktir, yarışa girmez. Team.SlotCount sabiti 5’tir.
-            .Where(g => g.Count() == Team.SlotCount)
-            // Her gruptan tek satır çıkar. Power, o gruptaki karakterlerin üç kolonunun toplamıdır.
-            // PowerSum ile aynı ifade: BaseHealth + BaseAttack + BaseTechnique.
-            // x.c, grubun içindeki satırın karakteridir. g.Sum o satırları toplar.
-            .Select(g => new
-            {
-                g.Key.TeamId,
-                g.Key.OwnerUserId,
-                Power = g.Sum(x => x.c.BaseHealth + x.c.BaseAttack + x.c.BaseTechnique)
-            })
-            // myPower Handle’da senin takımından hesaplandı, buraya parametre geldi.
-            // Abs farkın eksi olmasını engeller. 90 ile 110, 100’e aynı uzaklıktadır.
-            // ThenBy eşit farkta küçük TeamId’yi seçer. Eski döngünün “ilk gördüğüm” sırası sabit değildi.
-            .OrderBy(x => Math.Abs(x.Power - myPower))
-            .ThenBy(x => x.TeamId)
-            // TOP 1. Hiç grup kalmadıysa closest null olur. Handle o zaman sistem dizilimini kurar.
+        // Güç Teams.PowerSum kolonunda. Üyelik JOIN'i bu seçimde yok.
+        // ORDER BY ABS(PowerSum - myPower) indeksi kullanamaz. İki okuma yapılır.
+        // higher: benim gücüme eşit veya üstündekilerin en küçüğü.
+        // lower: benim gücümün altındakilerin en büyüğü.
+        // İkisi de TOP 1. Karar bu iki satırın farkıyla verilir.
+        var fullTeams = _db.Teams
+            .Where(t => t.OwnerUserId != initiatorUserId && t.MemberCount == Team.SlotCount);
+
+        var higher = await fullTeams
+            .Where(t => t.PowerSum >= myPower)
+            .OrderBy(t => t.PowerSum)
+            .ThenBy(t => t.Id)
+            .Select(t => new { TeamId = t.Id, t.OwnerUserId, t.PowerSum })
             .FirstOrDefaultAsync(cancellationToken);
+
+        var lower = await fullTeams
+            .Where(t => t.PowerSum < myPower)
+            .OrderByDescending(t => t.PowerSum)
+            .ThenBy(t => t.Id)
+            .Select(t => new { TeamId = t.Id, t.OwnerUserId, t.PowerSum })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var closest = higher ?? lower;
+        if (higher is not null && lower is not null)
+        {
+            var higherDiff = Math.Abs(higher.PowerSum - myPower);
+            var lowerDiff = Math.Abs(lower.PowerSum - myPower);
+            if (lowerDiff < higherDiff || (lowerDiff == higherDiff && lower.TeamId.CompareTo(higher.TeamId) < 0))
+                closest = lower;
+        }
 
         // closest bu sorgunun satır tipi. Aday grup yoksa null.
         // return null, metodun (TeamId, OwnerUserId, Lineup)? dönüşünü boş bırakır.
@@ -262,8 +235,8 @@ public sealed class CreateBattleCommandHandler
             members.Select(m => m.CharacterId),
             cancellationToken);
 
-        // İlk SELECT 5 saymıştı. Arada karakter silindiyse sözleşme bozulur, yine null.
-        // Handle bu null’u da sistem dizilimi sanır.
+        // Seçim MemberCount = 5 ile yapıldı. Arada üye silindiyse dövüş kurulmaz.
+        // Handle bu null’u sistem dizilimi sanır.
         if (chars.Count != Team.SlotCount)
             return null;
 
@@ -303,11 +276,12 @@ public sealed class CreateBattleCommandHandler
         };
 
     private static BattleFighter ToEntity(Guid battleId, BattleSide side, int slot, Character c)
-        => BattleFighter.Create(
-            battleId, side, slot, c.Id,
-            c.Name, c.Universe, c.Rarity,
-            c.BaseAttack, c.BaseDefense, c.BaseSpeed, c.BaseHealth,
-            c.BaseTechnique, c.BaseAccuracy, c.BaseForesight);
+    => BattleFighter.Create(
+        battleId, side, slot, c.Id,
+        c.Name, c.Universe, c.Rarity,
+        c.BaseAttack, c.BaseDefense, c.BaseSpeed, c.BaseHealth,
+        c.BaseTechnique, c.BaseAccuracy, c.BaseForesight,
+        c.ImageUrl);
 
     private static BattleDetailDto ToDetailDto(
         Battle battle,
@@ -356,18 +330,19 @@ public sealed class CreateBattleCommandHandler
     // Character + side/slot → JSON’a gidecek BattleFighterDto record’u.
     // new(...) primary constructor; side.ToString() "Initiator"/"Opponent" string yazar.
     private static BattleFighterDto ToFighterDto(BattleSide side, int slot, Character c)
-        => new(
-            side.ToString(),
-            slot,
-            c.Id,
-            c.Name,
-            c.Universe,
-            c.Rarity,
-            c.BaseAttack,
-            c.BaseDefense,
-            c.BaseSpeed,
-            c.BaseHealth,
-            c.BaseTechnique,
-            c.BaseAccuracy,
-            c.BaseForesight);
+    => new(
+        side.ToString(),
+        slot,
+        c.Id,
+        c.Name,
+        c.Universe,
+        c.Rarity,
+        c.BaseAttack,
+        c.BaseDefense,
+        c.BaseSpeed,
+        c.BaseHealth,
+        c.BaseTechnique,
+        c.BaseAccuracy,
+        c.BaseForesight,
+        c.ImageUrl);
 }

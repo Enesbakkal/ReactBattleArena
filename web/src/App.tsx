@@ -14,6 +14,7 @@ import ChangePasswordPage from './ChangePasswordPage'
 import UserDetailPage from './UserDetailPage'
 import TeamsPage from './TeamsPage'
 import TeamEditPage from './TeamEditPage'
+import ArenaPage from './ArenaPage'
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
         <Route path="/characters/:id" element={<CharacterDetailPage />} />
         <Route path="/teams" element={<TeamsPage />} />
         <Route path="/teams/:id" element={<TeamEditPage />} />
+        <Route path="/arena" element={<ArenaPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/users/new" element={<UserCreatePage />} />
         <Route path="/users/:id" element={<UserDetailPage />} />

@@ -161,7 +161,7 @@ flowchart TD
 
 İki taraf da savaşa 5 karakter gönderir. Takımda boş yer varsa `POST` 400 döner. Rakip, dövüşü başlatan handler’ın içindedir. Önce başka kullanıcının 5’i dolu takımı seçilir. İki takımın `BaseHealth + BaseAttack + BaseTechnique` toplamı birbirine en yakın olan alınır. Kendi takımlar elenir. Böyle takım yoksa katalogdan 5 karakterlik sistem dizilimi kurulur. Sistem diziliminin takım satırı yoktur. Geçmişe düşer, puan yazmaz.
 
-Bu seçim `FindClosestOpponentTeamAsync` içindedir. 7 Aralık’ta döngü kalktı. Tek `SELECT` üyelik, karakter ve takımı birleştirir, 5 kişilik grubu `HAVING` ile bırakır, `ORDER BY ABS(toplam - benimGücüm)` ve `TOP 1` kazananı verir. Scalar `POST` `0d3b6408-def7-4779-9238-6b73e083e3e9`: rakip Ace, Law, Kid, Jinbe, Franky (`isSystemOpponent` false), `order` 1–92, `outcome` OpponentWin. Sıradaki ders o toplamı her savaşta yeniden hesaplamamak: `Teams` satırında `MemberCount` ve `PowerSum`.
+Bu seçim `FindClosestOpponentTeamAsync` içindedir. 9 Aralık’ta sorgu `Teams.MemberCount` ve `Teams.PowerSum` okur. İki `TOP 1`: güç eşit veya üstte olanın en küçüğü, altta olanın en büyüğü. Üyelik satırı yalnız kazanan takım için okunur. Add/Remove bu kolonları günceller. Karakterin üç savaş sayısı değişince `PowerSum` henüz kaymaz. Sıradaki parça odur.
 
 Eğlenceli olan tüm dövüş sistemidir. Farklı evrenlerden karakterler aynı arenada kapışır. `Universe` yalnız eserin adıdır. Evren katsayısı yoktur. Güç karakter satırındaki sayılardadır.
 
@@ -285,7 +285,9 @@ Detay: `PROJE_MANTIGI.md`
 - [x] **Adım 41 (2 Ara)** — `BattleSimulator` + `CreateBattleCommandHandler`; en yakın rakip veya sistem dizilimi; puan; Scalar PvP (One Piece 5v5) doğrulandı. Domain/EF + POST kapısı önceki commit’lerdeydi
 - [x] **Adım 42 (3 Ara)** — `GET /api/battles` sayfalı (başlatan veya rakip); `GET /api/battles/{id}`; `BattleEventDto.AttackerName` / `TargetName`; `BattleEvent.Order` + migration `AddBattleEventOrder`. Scalar’da isimler OK. `Order` kolonunu doğrulayacak yeni `POST` henüz yok. Eski dövüş `7ad771b0-0a35-417b-a559-700593da2aff` satırlarında `Order` 0
 - [x] **Rakip seçimi SQL (7 Ara)** — `FindClosestOpponentTeamAsync` tek `SELECT`. `POST` `0d3b6408-…` robin’in takımını seçti, `Order` 1–92
-- [ ] **Sıradaki ders — `Teams.MemberCount` + `Teams.PowerSum`:** dolu takım ve güç toplamı satırda durur. Add/Remove üyede güncellenir. Mevcut takımlar migration’da doldurulur. Sorguyu bu kolonlara çevirmek bir sonraki parça
+- [x] **`Teams.MemberCount` + `PowerSum` (7–9 Ara)** — kolon, backfill, Add/Remove, seçim iki `TOP 1`. Derleme geçti. API bu seçimle yeniden denenmedi
+- [x] Karakter `Update` (9 Ara) — üç savaş sayısı değişince `AdjustPowerSum(delta)`. `MemberCount` aynı. Derleme geçti
+- [x] `GET /api/battles/highlights` (9 Ara) — sayfalı `IsHighlighted` listesi. Action `GetById` üstünde. Scalar denenmedi. İşareti kim koyacağı sonraki iş
 - [ ] Dilim 5 devam: highlights; Arena FE playback
 - [ ] Dashboard ekranı — sayfa modelinde; dövüş tablosundan sonra; giriş varsayılanı hâlâ `/characters`
 
