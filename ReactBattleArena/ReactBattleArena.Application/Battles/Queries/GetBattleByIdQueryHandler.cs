@@ -79,13 +79,24 @@ public sealed class GetBattleByIdQueryHandler
             e.Order))
             .ToList();
 
+        var initiatorTeamName = await _db.Teams
+    .Where(t => t.Id == battle.InitiatorTeamId)
+    .Select(t => t.Name)
+    .FirstAsync(cancellationToken);
+
+        var opponentTeamName = battle.OpponentTeamId is Guid oppTeamId
+            ? await _db.Teams.Where(t => t.Id == oppTeamId).Select(t => t.Name).FirstAsync(cancellationToken)
+            : "System";
+
         return new BattleDetailDto(
             battle.Id,
             (BattleOutcomeDto)(int)battle.Outcome,
             battle.TurnCount,
             battle.IsSystemOpponent,
             fighters,
-            mapped);
+            mapped,
+            initiatorTeamName,
+            opponentTeamName);
     }
 }
 //Where üç kapı.InitiatorUserId sensen başlattığın dövüş.OpponentUserId sensen rakip olduğun dövüş.IsHighlighted true ise taraf olmasan da okunur.

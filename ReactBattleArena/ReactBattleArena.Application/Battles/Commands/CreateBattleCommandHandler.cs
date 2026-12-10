@@ -169,9 +169,18 @@ public sealed class CreateBattleCommandHandler
 
         await _db.SaveChangesAsync(cancellationToken);
 
+        var opponentTeamName = "System";
+        if (opponentTeamId is Guid namedOppTeamId)
+        {
+            opponentTeamName = await _db.Teams
+                .Where(t => t.Id == namedOppTeamId)
+                .Select(t => t.Name)
+                .FirstAsync(cancellationToken);
+        }
+
         return new CreateBattleResult(
             CreateBattleStatus.Ok,
-            ToDetailDto(battle, myMembers, myChars, opponentLineup, sim));
+            ToDetailDto(battle, myMembers, myChars, opponentLineup, sim, team.Name, opponentTeamName));
     }
 
     #region Rakip seçimi — Teams.PowerSum
@@ -288,7 +297,9 @@ public sealed class CreateBattleCommandHandler
         List<TeamMember> myMembers,
         Dictionary<Guid, Character> myChars,
         List<(int Slot, Character Char)> opponentLineup,
-        SimResult sim)
+        SimResult sim, 
+        string initiatorTeamName,
+        string opponentTeamName)
     {
         var fighters = new List<BattleFighterDto>();
 
@@ -324,7 +335,9 @@ public sealed class CreateBattleCommandHandler
             sim.TurnCount,
             battle.IsSystemOpponent,
             fighters,
-            events);
+            events,
+            initiatorTeamName,
+            opponentTeamName);
     }
 
     // Character + side/slot → JSON’a gidecek BattleFighterDto record’u.

@@ -18,7 +18,9 @@ public sealed record BattleDetailDto(
     int TurnCount,
     bool IsSystemOpponent,
     IReadOnlyList<BattleFighterDto> Fighters,
-    IReadOnlyList<BattleEventDto> Events);
+    IReadOnlyList<BattleEventDto> Events,
+    string InitiatorTeamName,
+    string OpponentTeamName);
 
 public sealed record BattleFighterDto(
     string Side,
