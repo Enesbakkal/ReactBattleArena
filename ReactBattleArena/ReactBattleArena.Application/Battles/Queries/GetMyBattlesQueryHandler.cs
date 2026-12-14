@@ -32,13 +32,33 @@ public sealed class GetMyBattlesQueryHandler
             .OrderByDescending(b => b.CreatedAtUtc)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(b => new BattleSummaryDto( // Select her Battle satırını BattleSummaryDto’ya çevirir. b.Outcome.ToString() enum adını yazar. Fighter ve event join’i yok; liste şişmesin diye.
+            .Select(b => new BattleSummaryDto(
                 b.Id,
                 b.Outcome.ToString(),
                 b.TurnCount,
                 b.IsSystemOpponent,
                 b.IsHighlighted,
-                b.CreatedAtUtc))
+                b.CreatedAtUtc,
+                _db.Users
+                    .Where(u => u.Id == b.InitiatorUserId)
+                    .Select(u => u.UserName)
+                    .FirstOrDefault() ?? "",
+                b.IsSystemOpponent || b.OpponentUserId == null
+                    ? "System"
+                    : _db.Users
+                        .Where(u => u.Id == b.OpponentUserId)
+                        .Select(u => u.UserName)
+                        .FirstOrDefault() ?? "System",
+                _db.Teams
+                    .Where(t => t.Id == b.InitiatorTeamId)
+                    .Select(t => t.Name)
+                    .FirstOrDefault() ?? "",
+                b.IsSystemOpponent || b.OpponentTeamId == null
+                    ? "System"
+                    : _db.Teams
+                        .Where(t => t.Id == b.OpponentTeamId)
+                        .Select(t => t.Name)
+                        .FirstOrDefault() ?? "System"))
             .ToListAsync(cancellationToken);
         //Bu satırda zoro başlatan, robin rakip.IsSystemOpponent 0, yani sistem dizilimi değil. GET cevabı bu yüzden zoro’da duruyor.
         //Where şunu sorar: bu Battle satırında InitiatorUserId sen misin, yoksa OpponentUserId sen misin? İkisinden biri sensen satır listeye girer.

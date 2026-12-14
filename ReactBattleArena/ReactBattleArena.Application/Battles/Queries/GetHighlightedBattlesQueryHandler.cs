@@ -33,7 +33,27 @@ public sealed class GetHighlightedBattlesQueryHandler
                 b.TurnCount,
                 b.IsSystemOpponent,
                 b.IsHighlighted,
-                b.CreatedAtUtc))
+                b.CreatedAtUtc,
+                _db.Users
+                    .Where(u => u.Id == b.InitiatorUserId)
+                    .Select(u => u.UserName)
+                    .FirstOrDefault() ?? "",
+                b.IsSystemOpponent || b.OpponentUserId == null
+                    ? "System"
+                    : _db.Users
+                        .Where(u => u.Id == b.OpponentUserId)
+                        .Select(u => u.UserName)
+                        .FirstOrDefault() ?? "System",
+                _db.Teams
+                    .Where(t => t.Id == b.InitiatorTeamId)
+                    .Select(t => t.Name)
+                    .FirstOrDefault() ?? "",
+                b.IsSystemOpponent || b.OpponentTeamId == null
+                    ? "System"
+                    : _db.Teams
+                        .Where(t => t.Id == b.OpponentTeamId)
+                        .Select(t => t.Name)
+                        .FirstOrDefault() ?? "System"))
             .ToListAsync(cancellationToken);
     }
 }

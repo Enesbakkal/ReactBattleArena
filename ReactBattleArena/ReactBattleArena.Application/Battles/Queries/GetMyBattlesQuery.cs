@@ -14,7 +14,11 @@ public sealed record BattleSummaryDto(
     int TurnCount,
     bool IsSystemOpponent,
     bool IsHighlighted,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    string InitiatorUserName,
+    string OpponentUserName,
+    string InitiatorTeamName,
+    string OpponentTeamName);
 
 //BattleSummaryDto tek dövüşün kartıdır.fighters ve events burada yok. Geçmiş grid’i önce özeti çizer. Karta basınca sonraki GET /api/battles/{ id}
 //olay listesini getirir.Outcome string olur("InitiatorWin", "OpponentWin", "Draw"). Domain enum’u JSON’da sayı olarak da gidebilir; listeyi okurken kelime daha net.
