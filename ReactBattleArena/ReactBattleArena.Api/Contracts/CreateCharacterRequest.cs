@@ -14,5 +14,8 @@ public sealed class CreateCharacterRequest
     public int BaseAccuracy { get; set; }
     public int BaseForesight { get; set; }
     public string? ImageUrl { get; set; }
+    public string? CountryCode { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
 }
 //Controller command'ı doğrudan almak yerine, dışarıya bir request DTO açıyoruz.

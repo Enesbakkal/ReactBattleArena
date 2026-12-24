@@ -15,5 +15,8 @@ public sealed record UpdateCharacterCommand(
     int BaseTechnique,
     int BaseAccuracy,
     int BaseForesight,
-    string? ImageUrl) : IRequest<bool>;
+    string? ImageUrl, 
+    string? CountryCode,
+    decimal? Latitude,
+    decimal? Longitude) : IRequest<bool>;
 //IRequest<bool> → bulundu ve güncellendiyse true, yoksa false.

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ReactBattleArena.Domain.Characters;
 public sealed class Character
@@ -23,6 +24,10 @@ public sealed class Character
     public int BaseAccuracy { get; private set; }
     public int BaseForesight { get; private set; }
     public string? ImageUrl { get; private set; }
+    public string? CountryCode { get; private set; }
+    public decimal? Latitude { get; private set; }
+    public decimal? Longitude { get; private set; } // Create ve Update imzasına şimdilik dokunma. Yeni karakter bu turda ülke almadan doğar;
+                                                    // seed SQL ile yazılır. Alanlar private set kalır; dışarıdan character.Latitude = … yazılmaz.
     public DateTime CreatedAtUtc { get; private set; }
 
     public static Character Create( // factory
@@ -38,6 +43,9 @@ public sealed class Character
         int baseAccuracy,
         int baseForesight,
         string? imageUrl,
+        string? countryCode,
+        decimal? latitude,
+        decimal? longitude,
         DateTime utcNow)
     {
         return new Character
@@ -55,6 +63,9 @@ public sealed class Character
             BaseAccuracy = baseAccuracy,
             BaseForesight = baseForesight,
             ImageUrl = imageUrl,
+            CountryCode = countryCode,
+            Latitude = latitude,
+            Longitude = longitude,
             CreatedAtUtc = utcNow
         };
     }
@@ -71,7 +82,10 @@ public sealed class Character
         int baseTechnique,
         int baseAccuracy,
         int baseForesight,
-        string? imageUrl)
+        string? imageUrl, 
+        string? countryCode,
+        decimal? latitude,
+        decimal? longitude)
     {
         Name = name;
         Universe = universe;
@@ -85,6 +99,10 @@ public sealed class Character
         BaseAccuracy = baseAccuracy;
         BaseForesight = baseForesight;
         ImageUrl = imageUrl;
+        CountryCode = countryCode;
+        Latitude = latitude;
+        Longitude = longitude;
+
     }
 }
 

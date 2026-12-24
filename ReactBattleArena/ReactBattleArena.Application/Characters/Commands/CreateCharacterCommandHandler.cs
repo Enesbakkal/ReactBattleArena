@@ -31,6 +31,9 @@ public sealed class CreateCharacterCommandHandler : IRequestHandler<CreateCharac
             request.BaseAccuracy,
             request.BaseForesight,
             request.ImageUrl,
+            request.CountryCode,
+            request.Latitude,
+            request.Longitude,
             DateTime.UtcNow);
 
         _db.Characters.Add(entity);

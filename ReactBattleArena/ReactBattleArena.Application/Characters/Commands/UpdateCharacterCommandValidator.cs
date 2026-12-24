@@ -19,5 +19,9 @@ public sealed class UpdateCharacterCommandValidator : AbstractValidator<UpdateCh
         RuleFor(x => x.BaseAccuracy).InclusiveBetween(0, 9999);
         RuleFor(x => x.BaseForesight).InclusiveBetween(0, 9999);
         RuleFor(x => x.ImageUrl).MaximumLength(500);
+        RuleFor(x => x.ImageUrl).MaximumLength(500);
+        RuleFor(x => x.CountryCode).NotEmpty().Length(2);
+        RuleFor(x => x.Latitude).NotNull().InclusiveBetween(-90m, 90m);
+        RuleFor(x => x.Longitude).NotNull().InclusiveBetween(-180m, 180m);
     }
 }

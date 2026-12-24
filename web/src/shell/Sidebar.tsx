@@ -45,6 +45,14 @@ function Sidebar({ open }: SidebarProps) {
             History
           </NavLink>
         </li>
+        <li>
+          <NavLink
+            to="/arena/highlights"
+            className={({ isActive }) => (isActive ? `${s.link} ${s.active}` : s.link)}
+          >
+            Highlights
+          </NavLink>
+        </li>
       </ul>
       <h5 className={s.navTitle}>USERS</h5>
       <ul className={s.nav}>

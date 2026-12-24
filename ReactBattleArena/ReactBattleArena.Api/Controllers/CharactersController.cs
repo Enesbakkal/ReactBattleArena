@@ -67,7 +67,10 @@ public sealed class CharactersController : ControllerBase
                 body.BaseTechnique,
                 body.BaseAccuracy,
                 body.BaseForesight,
-                body.ImageUrl),
+                body.ImageUrl,
+                body.CountryCode,
+                body.Latitude,
+                body.Longitude),
             cancellationToken);
 
         return Created($"/api/characters/{id}", id);
@@ -97,7 +100,10 @@ public sealed class CharactersController : ControllerBase
                 body.BaseTechnique,
                 body.BaseAccuracy,
                 body.BaseForesight,
-                body.ImageUrl),
+                body.ImageUrl,
+                body.CountryCode,
+                body.Latitude,
+                body.Longitude),
             cancellationToken);
 
         return updated ? NoContent() : NotFound(); // controller 204 döner.

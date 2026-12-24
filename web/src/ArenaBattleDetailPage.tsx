@@ -113,7 +113,8 @@ function ArenaBattleDetailPage() {
     <div className={s.page}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16 }}>
         <h1>Battle record</h1>
-        <Link to="/arena/history">Back to History</Link>
+          <Link to="/arena/history">Back to History</Link>
+          <Link to="/arena/highlights">Back to Highlights</Link>
       </div>
 
       {loading ? <p>Loading…</p> : null}

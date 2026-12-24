@@ -14,7 +14,10 @@ public sealed record CreateCharacterCommand(
     int BaseTechnique,
     int BaseAccuracy,
     int BaseForesight,
-    string? ImageUrl) : IRequest<Guid>;
+    string? ImageUrl, 
+    string? CountryCode,
+    decimal? Latitude,
+    decimal? Longitude) : IRequest<Guid>;
 //IRequest<Guid>
 //“Bu istek işlenince Guid döner” (yeni karakterin Id'si)
 //Character.Create() ile aynı alanlar(Id ve CreatedAt handler'da eklenir)

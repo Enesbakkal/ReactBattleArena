@@ -16,6 +16,7 @@ import TeamsPage from './TeamsPage'
 import TeamEditPage from './TeamEditPage'
 import ArenaPage from './ArenaPage'
 import ArenaHistoryPage from './ArenaHistoryPage'
+import ArenaHighlightsPage from './ArenaHighlightsPage'
 import ArenaBattleDetailPage from './ArenaBattleDetailPage'
 
 function App() {
@@ -33,6 +34,7 @@ function App() {
         <Route path="/teams/:id" element={<TeamEditPage />} />
         <Route path="/arena" element={<ArenaPage />} />
         <Route path="/arena/history" element={<ArenaHistoryPage />} />
+        <Route path="/arena/highlights" element={<ArenaHighlightsPage />} />
         <Route path="/arena/battles/:id" element={<ArenaBattleDetailPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/users/new" element={<UserCreatePage />} />

@@ -35,7 +35,10 @@ public sealed class UpdateCharacterCommandHandler : IRequestHandler<UpdateCharac
             request.BaseTechnique,
             request.BaseAccuracy,
             request.BaseForesight,
-            request.ImageUrl);
+            request.ImageUrl,
+            request.CountryCode,
+            request.Latitude,
+            request.Longitude);
 
         var newPower = entity.BaseHealth + entity.BaseAttack + entity.BaseTechnique;
         var delta = newPower - oldPower;
