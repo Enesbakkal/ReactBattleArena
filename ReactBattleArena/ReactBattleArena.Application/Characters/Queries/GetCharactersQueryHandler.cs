@@ -51,6 +51,9 @@ public sealed class GetCharactersQueryHandler
                 c.BaseAccuracy,
                 c.BaseForesight,
                 c.ImageUrl,
+                c.CountryCode,
+                c.Latitude, // GET /api/characters?page=1&pageSize=20 bu handler’ı çalıştırır. React liste tipi fazla alanı yok sayar; kart kırılmaz.
+                c.Longitude,
                 c.CreatedAtUtc))
             .ToListAsync(cancellationToken);
 

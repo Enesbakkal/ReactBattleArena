@@ -64,7 +64,8 @@ function LoginPage() {
       const data = await response.json()
       setToken(data.token)
       setRefreshToken(data.refreshToken)
-      navigate('/characters') // /characters rotası AppLayout App.tsx üzerinden altındadır.
+      navigate('/') // eskiden characters rotası AppLayout App.tsx üzerinden altındadır.
+      // navigate('/characters') // eskiden characters rotası AppLayout App.tsx üzerinden altındadır.
 
     } catch (err) {
       console.error(err)

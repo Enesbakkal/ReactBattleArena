@@ -16,4 +16,7 @@ public sealed record CharacterDetailDto(
     int BaseForesight,
     int BaseSpeed,
     string? ImageUrl,
+    string? CountryCode,
+    decimal? Latitude,
+    decimal? Longitude,
     DateTime CreatedAtUtc);

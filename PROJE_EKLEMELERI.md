@@ -434,9 +434,10 @@ Okuma ve olay sırası diske indi. Rakip kuralı değişmedi: en yakın güç, y
 - [x] `BattleEventDto.AttackerName` / `TargetName` / `Order`. İsim kolonu yok, cevapta doldurulur
 - [x] `BattleEvent.Order` + migration `20261203130715_AddBattleEventOrder` (uygulandı). `Sequence` global sıra değil: bir hareketin içinde 1 = Normal, 2 = Technique
 - [x] Scalar `GET` isimleri OK (Sanji → Kid vb.)
-- [ ] `Order` için yeni `POST` doğrulaması açık. Eski dövüş `7ad771b0-…` satırlarında `Order` 0’dır, onunla sıra bakılmaz
-- [ ] Sonraki ders: `FindClosestOpponentTeamAsync` aynı kuralı SQL’de bitirsin. `foreach` ve takım başına sorgu ölçek değil
-- [ ] Sonraki: highlights; Arena FE oynatma
+- [x] `Order` yeni `POST` ile doğrulandı (7 Ara, `0d3b6408-…`, `Order` 1–92)
+- [x] `FindClosestOpponentTeamAsync` tek `SELECT` (7 Ara); `MemberCount` + `PowerSum` (9 Ara)
+- [x] Arena FE Fight / History / Detail / Highlights (10–24 Ara). Aralıklı oynatma açık
+- [ ] `IsHighlighted` kim işaretler
 
 ### Güvenlik & Git
 
@@ -466,8 +467,10 @@ Okuma ve olay sırası diske indi. Rakip kuralı değişmedi: en yakın güç, y
 - [x] Arena POST motor Simulator + Handler (Adım 41)
 - [x] Arena GET list + `{id}` + isim + `Order` (Adım 42). `Order`’lı yeni POST testi açık
 - [x] `FindClosestOpponentTeamAsync` tek SELECT (7 Ara). `POST` `0d3b6408-…` doğruladı
-- [x] `Teams.MemberCount` + `PowerSum`: iki `TOP 1` seçim, Add/Remove, karakter `Update` farkı (9 Ara). Highlights henüz yok
-- [ ] Arena FE + highlights
+- [x] `Teams.MemberCount` + `PowerSum`: iki `TOP 1` seçim, Add/Remove, karakter `Update` farkı (9 Ara)
+- [x] Arena FE Fight + History + Detail + Highlights (10–24 Ara)
+- [x] Karakter `CountryCode` / `Latitude` / `Longitude` + Dashboard harita dilimi; giriş `/` (25 Ara)
+- [ ] Dashboard diğer widget’lar; `IsHighlighted` işareti; Fight aralıklı oynatma
 - [ ] UI string’leri toplu EN (sidebar Karakterler vb.)
 - [ ] Liste yükleme 3–4 sn gecikmesi (inceleme)
 - [ ] (İleride) Docker / Kubernetes / CI
@@ -757,6 +760,63 @@ Okuma ve olay sırası diske indi. Rakip kuralı değişmedi: en yakın güç, y
 - Sıradaki ders o metodun ölçeği: milyon takımda adayları belleğe çekip `foreach` ile sormak yerine en yakın gücü SQL’de bulmak
 - Aynı gün metot tek `SELECT` oldu. Scalar `POST` `0d3b6408-def7-4779-9238-6b73e083e3e9`: rakip robin’in takımı, `Order` 1–92, OpponentWin. Sıradaki: `Teams.MemberCount` ve `PowerSum`
 
+### 9 Aralık 2026
+
+- `Teams.MemberCount` + `PowerSum`; rakip seçimi iki `TOP 1`
+- Karakter `Update` güç değişince `AdjustPowerSum`
+- `GET /api/battles/highlights` (API). Arena Fight FE başladı: en yakın rakip, iki lineup, fighter `ImageUrl`
+
+### 10 Aralık 2026
+
+- Arena Fight: takım satırları + kaydırılan Steps tablosu; saldıran ve hedef takım adı
+
+### 14 Aralık 2026
+
+- `/arena/history` kişisel geçmiş; `/arena/battles/:id` kayıt
+- `BattleSummaryDto` kullanıcı ve takım adları
+
+### 24 Aralık 2026
+
+- `/arena/highlights` + sidebar Highlights
+- `Characters.CountryCode` / `Latitude` / `Longitude`; migration `AddCharacterMapLocation`; unique pin index
+- Create/Update bu alanları yazar. 10 One Piece satırına `JP` + ayrı koordinat
+
+### 25 Aralık 2026
+
+- GET karakter list/detail harita alanlarını döner; Create/Edit formları
+- Üç alan boş bırakılabilir; haritada yalnız dolu pin
+- `GET /api/dashboard/map`; `DashboardPage` + `DashboardMap` (amCharts dünya + pin)
+- Giriş ve `/` Dashboard açar
+
+---
+
+### Adım 43 — Arena FE Fight (9–10 Aralık 2026)
+
+- [x] `/arena` takım seç, `POST /api/battles`, iki lineup, Steps tablosu
+- [x] Aralıklı oynatma yazılmadı; kaydırılan tablo
+
+### Adım 44 — History + battle detail (14 Aralık 2026)
+
+- [x] `/arena/history` sayfalı kişisel liste; kart `/arena/battles/:id`
+- [x] Özet DTO’da `InitiatorUserName` / `OpponentUserName` / takım adları
+
+### Adım 45 — Highlights FE (24 Aralık 2026)
+
+- [x] `/arena/highlights`; `GET /api/battles/highlights`; detay `IsHighlighted` ile taraf olmadan açılır
+- [ ] İşareti kim koyacağı sonraki iş
+
+### Adım 46 — Karakter harita alanları (24–25 Aralık 2026)
+
+- [x] Domain + EF + migration; unique `(Latitude, Longitude)` filter ile `NULL` serbest
+- [x] Create/Update/GET; React form; boş üçlü geçer
+
+### Adım 47 — Dashboard harita dilimi (25 Aralık 2026)
+
+- [x] `GetDashboardMapQuery` + `GET /api/dashboard/map`
+- [x] `DashboardPage` parent, `DashboardMap` child; amCharts `worldLow`
+- [x] Login ve `/` Dashboard
+- [ ] Özet şerit, chart, son dövüş listesi
+
 ---
 
 
@@ -835,7 +895,9 @@ Okuma ve olay sırası diske indi. Rakip kuralı değişmedi: en yakın güç, y
 - [x] Takım modülü domain + API + FE (Adım 39–40 / Dilim 4)
 - [x] Arena `POST` motor + puan (Adım 41). Rakip sunucuda: en yakın güç, yoksa sistem dizilimi
 - [x] Savaş geçmişi API: `GET /api/battles` + `{id}` (Adım 42)
-- [ ] Oynatma (Arena FE) + highlights
+- [x] Arena FE Fight, History, Detail, Highlights
+- [x] Dashboard dünya haritası dilimi (`/` + `GET /api/dashboard/map`)
+- [ ] Fight aralıklı oynatma; Dashboard diğer widget’lar
 
 ---
 

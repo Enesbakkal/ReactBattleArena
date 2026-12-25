@@ -26,6 +26,9 @@ function CharacterEditPage() {
   const [baseAccuracy, setBaseAccuracy] = useState(10)
   const [baseForesight, setBaseForesight] = useState(10)
   const [imageUrl, setImageUrl] = useState('')
+  const [countryCode, setCountryCode] = useState('')
+  const [latitude, setLatitude] = useState('')
+  const [longitude, setLongitude] = useState('')
 
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -83,6 +86,9 @@ function CharacterEditPage() {
         setBaseAccuracy(data.baseAccuracy)
         setBaseForesight(data.baseForesight)
         setImageUrl(data.imageUrl ?? '')
+        setCountryCode(data.countryCode ?? '')
+        setLatitude(data.latitude != null ? String(data.latitude) : '')
+        setLongitude(data.longitude != null ? String(data.longitude) : '') // GET JSON’da latitude sayı gelir. Input metin tutar; String(...) kutuya yazar. null ise kutu boş kalır.
       } catch {
         setLoadError('API’ye ulaşılamadı')
       } finally {
@@ -138,6 +144,9 @@ function CharacterEditPage() {
           baseAccuracy,
           baseForesight,
           imageUrl: imageUrl || null,
+          countryCode: countryCode.trim().toUpperCase() || null,
+          latitude: latitude === '' ? null : Number(latitude),
+          longitude: longitude === '' ? null : Number(longitude),
         },
       })
 
@@ -306,6 +315,38 @@ function CharacterEditPage() {
               <input
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
+              />
+            </label>
+          </div>
+                    <div>
+            <label>
+              Country code
+              <input
+                value={countryCode}
+                maxLength={2}
+                onChange={(e) => setCountryCode(e.target.value)}
+              />
+            </label>
+          </div>
+          <div>
+            <label>
+              Latitude
+              <input
+                type="number"
+                step="0.000001"
+                value={latitude}
+                onChange={(e) => setLatitude(e.target.value)}
+              />
+            </label>
+          </div>
+          <div>
+            <label>
+              Longitude
+              <input
+                type="number"
+                step="0.000001"
+                value={longitude}
+                onChange={(e) => setLongitude(e.target.value)}
               />
             </label>
           </div>

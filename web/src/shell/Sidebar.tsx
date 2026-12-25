@@ -9,10 +9,19 @@ function Sidebar({ open }: SidebarProps) {
   return (
     <aside className={open ? s.root : `${s.root} ${s.closed}`}>
       <div className={s.logo}>
-        <NavLink to="/characters">Battle Arena</NavLink>
+        <NavLink to="/">Battle Arena</NavLink>
       </div>
       <h5 className={s.navTitle}>APP</h5>
       <ul className={s.nav}>
+        <li>
+            <NavLink
+            to="/"
+            end
+            className={({ isActive }) => (isActive ? `${s.link} ${s.active}` : s.link)}
+          >
+            Dashboard
+          </NavLink>
+        </li>
         <li>
           <NavLink
             to="/characters"

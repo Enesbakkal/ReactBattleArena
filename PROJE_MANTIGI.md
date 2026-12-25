@@ -10,9 +10,11 @@
 ## Kullanıcı Akışı
 
 - Kayıt ol / giriş yap
+- Giriş sonrası Dashboard (`/`): dünya haritasında koordinatı olan karakter pin’leri
 - Karakter kataloğunu incele
 - Takımına karakter ekle
 - Arena'da kendi takımıyla savaş. Rakibi sunucu seçer: en yakın güçteki dolu takım, yoksa sistem dizilimi
+- History, Highlights ve dövüş kaydını aç
 - Kazanınca puan kazan
 - Puanları ödül kataloğunda (resim, figür vb.) harca
 
@@ -97,7 +99,9 @@ Admin rolüne seed edilir. Migration: `DropUserRoleColumn`.
 ### Faz 3 — Battle Arena
 - Takım oluşturma — Dilim 4 bitti
 - Savaş hesabı — `POST` motoru duruyor (Adım 41). Okuma, isim ve `Order` Adım 42
-- Eşleşme — sunucu, `BaseHealth + BaseAttack + BaseTechnique` toplamı en yakın dolu takımı seçer. 7 Aralık 2026: oyuncu rakip id’si göndermez. Sıradaki ders bu seçimin SQL’de bitmesi
+- Eşleşme — sunucu, `PowerSum` ile en yakın dolu takımı seçer. 7 Aralık 2026: oyuncu rakip id’si göndermez. 9 Aralık: seçim `MemberCount` + `PowerSum` ile iki `TOP 1`
+- Arena FE — Fight, History, Detail, Highlights (10–24 Aralık)
+- Dashboard — 25 Aralık: `/` dünya haritası, `GET /api/dashboard/map`. Diğer widget’lar sonra
 - Puan sistemi — kazanan 100, beraberlik 25. Bu kapı kullanıcı takımınadır
 
 ### Faz 4 — Ödül Sistemi

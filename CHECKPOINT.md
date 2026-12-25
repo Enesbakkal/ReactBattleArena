@@ -1,6 +1,6 @@
 # Geliştirme Checkpoint
 
-Son güncelleme: 7 Aralık 2026 — Rakip kuralı 19 Ekim’de kaldı: `POST` gövdesi yalnız `{ teamId }`, rakibi `FindClosestOpponentTeamAsync` seçer. 3 Aralık’taki “oyuncu rakip takımı seçer” kararı geri alındı. Sıradaki ders o seçimin ölçeği: milyon takımda döngüyle satır çekmeden en yakın güç. Adım 42 (GET, isim, `Order`) duruyor. UI string EN artığı duruyor.
+Son güncelleme: 25 Aralık 2026 — Giriş sonrası rota `/` Dashboard. Dünya haritası `GET /api/dashboard/map` pin’lerini çizer. Karakterde `CountryCode` / `Latitude` / `Longitude` isteğe bağlı; üçü boşsa haritada yok. Arena Fight, History, Detail, Highlights ayakta. Kalan: `IsHighlighted` kim işaretler, Fight’ta aralıklı oynatma, Dashboard’un diğer widget’ları, UI string EN artığı.
 
 ## Yeni chat’e geçerken oku
 
@@ -18,7 +18,7 @@ Giriş yapılmış sayfalar Light Blue kabuktadır. Kabuk `AppLayout` içindedir
 
 ### Karakterler
 
-Katalog paylaşılan listedir. Giriş yapmış herkes aynı karakterleri görür. `Universe` eserin dünyasıdır. `Karakter ekle` katalog kartını doğurur. Takıma üye yazmak bu modülün işi değildir.
+Katalog paylaşılan listedir. Giriş yapmış herkes aynı karakterleri görür. `Universe` eserin dünyasıdır. `CountryCode` eserin çıktığı ülkedir; `Latitude` / `Longitude` harita pin’idir. Üçü boş bırakılabilir. `Karakter ekle` katalog kartını doğurur. Takıma üye yazmak bu modülün işi değildir.
 
 Liste `GET /api/characters` ile dolar. İlk dilim `page` ve `pageSize` ile gelir. Arama aynı çağrıya metin ekler. ASP.NET liste action’ı query’yi okur. `HttpClient` yine `GET` atar.
 
@@ -85,7 +85,7 @@ flowchart TD
 
 ### Arena
 
-Savaş sayfası kullanıcının takımını seçtirir ve dövüşü başlatır. Kapı sade kalır. Sayfa açılınca takım listesi okunur. Bu okuma Takımlarım’ın listesiyle aynıdır. Başlatma `POST /api/battles` ile `{ teamId }` gider. Rakibi sunucu seçer. Hesap ve sonuç aynı cevapta döner. Sayfa cevabı kendi içinde aralıklı oynatır. Ayrı oyun sayfası açılmaz. Formül ve puan bölüm 2’dedir.
+Savaş sayfası kullanıcının takımını seçtirir ve dövüşü başlatır. Kapı sade kalır. Sayfa açılınca takım listesi okunur. Bu okuma Takımlarım’ın listesiyle aynıdır. Başlatma `POST /api/battles` ile `{ teamId }` gider. Rakibi sunucu seçer. Hesap ve sonuç aynı cevapta döner. 10 Aralık’ta Fight ekranı iki takım satırı ve kaydırılan Steps tablosu olarak yazıldı. Sayfa modelindeki aralıklı oynatma henüz yok. Ayrı oyun sayfası açılmaz. Formül ve puan bölüm 2’dedir.
 
 Savaş geçmişi, kullanıcının başlattığı veya rakip olduğu bitmiş dövüşleri grid’de gösterir. İlk dilim çizilir. Listenin sonu görünürse sonraki dilim gelir. Her dilim `page` ve `pageSize` ile bir `GET` olur. ASP.NET bunu `Skip` ve `Take` ile okur. Karta basınca `GET /api/battles/{id}` olay listesini getirir.
 
@@ -114,9 +114,9 @@ flowchart TD
 
 Dashboard Light Blue yerleşimindedir. Üstte özet şeritler, ortada büyük panel, yanında istatistik, altta chart kutuları ve listeler durur. Chart bileşeni bir kez yazılır. Dashboard ve karakter detayı onu kendi sayılarıyla çağırır. SPA’da bileşen import edilir. ASP.NET’te her sayfa kendi `GET` query’sine gider.
 
-Sayılar şablondan kopya yazı olmaz. İki kaynaktan gelir. Birinci kaynak dövüş ve katalog satırlarıdır: kazanma, puan, nadirlik, son dövüşler `GroupBy`, `Count` ve `Sum` ile okunur. İkinci kaynak dashboard seed verisidir: dünya haritası ve karakterin bölge bilgisi gibi paneller tabloya yazılır. Borsa, e-posta ve takvim kopyalanmaz. Yerlerine arena özeti, karakter dağılımı, puan şeridi ve son dövüş listesi konur.
+Sayılar şablondan kopya yazı olmaz. İki kaynaktan gelir. Birinci kaynak dövüş ve katalog satırlarıdır: kazanma, puan, nadirlik, son dövüşler `GroupBy`, `Count` ve `Sum` ile okunur. İkinci kaynak karakter satırındaki harita alanlarıdır: `CountryCode`, `Latitude`, `Longitude`. Borsa, e-posta ve takvim kopyalanmaz. Yerlerine arena özeti, karakter dağılımı, puan şeridi ve son dövüş listesi konur.
 
-Dashboard ekranı dövüş tablosundan sonra yapılır. Metne 19 Ekim’de girdi. Rota `/` (giriş sonrası varsayılan).
+25 Aralık 2026 canlı dilim: rota `/`, login `navigate('/')`. `DashboardPage` parent, `GET /api/dashboard/map` pin listesini alır. `DashboardMap` child; amCharts `worldLow` + `MapImageSeries`. Koordinatı boş karakter haritada yoktur. Özet şerit, rarity chart ve son dövüş listesi sonraki paket. Stored procedure yok; okuma EF handler.
 
 ```mermaid
 flowchart TD
@@ -161,13 +161,13 @@ flowchart TD
 
 İki taraf da savaşa 5 karakter gönderir. Takımda boş yer varsa `POST` 400 döner. Rakip, dövüşü başlatan handler’ın içindedir. Önce başka kullanıcının 5’i dolu takımı seçilir. İki takımın `BaseHealth + BaseAttack + BaseTechnique` toplamı birbirine en yakın olan alınır. Kendi takımlar elenir. Böyle takım yoksa katalogdan 5 karakterlik sistem dizilimi kurulur. Sistem diziliminin takım satırı yoktur. Geçmişe düşer, puan yazmaz.
 
-Bu seçim `FindClosestOpponentTeamAsync` içindedir. 9 Aralık’ta sorgu `Teams.MemberCount` ve `Teams.PowerSum` okur. İki `TOP 1`: güç eşit veya üstte olanın en küçüğü, altta olanın en büyüğü. Üyelik satırı yalnız kazanan takım için okunur. Add/Remove bu kolonları günceller. Karakterin üç savaş sayısı değişince `PowerSum` henüz kaymaz. Sıradaki parça odur.
+Bu seçim `FindClosestOpponentTeamAsync` içindedir. 9 Aralık’ta sorgu `Teams.MemberCount` ve `Teams.PowerSum` okur. İki `TOP 1`: güç eşit veya üstte olanın en küçüğü, altta olanın en büyüğü. Üyelik satırı yalnız kazanan takım için okunur. Add/Remove bu kolonları günceller. Karakterin üç savaş sayısı değişince `PowerSum` 9 Aralık’ta `AdjustPowerSum` ile kayar.
 
 Eğlenceli olan tüm dövüş sistemidir. Farklı evrenlerden karakterler aynı arenada kapışır. `Universe` yalnız eserin adıdır. Evren katsayısı yoktur. Güç karakter satırındaki sayılardadır.
 
 ### Güç sayıları
 
-Kodda duranlar: `BaseAttack`, `BaseDefense`, `BaseSpeed`, `Rarity` (1–5). Henüz kolonu yazılmayanlar: `BaseHealth`, `BaseTechnique`, `BaseAccuracy`, `BaseForesight`. Aralık 0–9999. Entity, validator, migration, create/update ve form aynı dilimde gider. `Universe` ve `Rarity` hasara girmez. `Rarity` dövüş kopyasında yıldız olarak durur.
+Kodda duranlar: `BaseAttack`, `BaseDefense`, `BaseSpeed`, `BaseHealth`, `BaseTechnique`, `BaseAccuracy`, `BaseForesight`, `Rarity` (1–5). Aralık 0–9999. `Universe` ve `Rarity` hasara girmez. `Rarity` dövüş kopyasında yıldız olarak durur. Harita için ayrı alanlar: `CountryCode` (ISO alpha-2), `Latitude`, `Longitude`. Üçü birden boş veya üçü birden dolu.
 
 ### Tur ve vuruş
 
@@ -201,7 +201,7 @@ Kazanan 100 puan alır. Kaybeden 0 alır. Beraberlikte iki taraf 25 alır. Siste
 ### Yol haritası konumu (19 Ekim)
 
 1. Görsel template — kabuk + auth kartı + Users tablosu; diğer modül sayfaları yok.
-2. Sayfa kararı — büyük kısmı kilitli; User yazma/gizlilik 25–26 Eki kilitli; arena/dashboard kodu yok.
+2. Sayfa kararı — büyük kısmı kilitli; User yazma/gizlilik 25–26 Eki kilitli. Arena Fight / History / Highlights ve Dashboard harita dilimi yazıldı. Dashboard’un diğer widget’ları ve e-ticaret duruyor.
 3. Microservices + Docker — sonra.
 4. K8s (HPA) — Docker’dan sonra.
 5. SignalR / Redis / Queue — dövüş ve dashboard oturunca SignalR ayrı adım; Redis/Queue ihtiyaçta.
@@ -287,9 +287,15 @@ Detay: `PROJE_MANTIGI.md`
 - [x] **Rakip seçimi SQL (7 Ara)** — `FindClosestOpponentTeamAsync` tek `SELECT`. `POST` `0d3b6408-…` robin’in takımını seçti, `Order` 1–92
 - [x] **`Teams.MemberCount` + `PowerSum` (7–9 Ara)** — kolon, backfill, Add/Remove, seçim iki `TOP 1`. Derleme geçti. API bu seçimle yeniden denenmedi
 - [x] Karakter `Update` (9 Ara) — üç savaş sayısı değişince `AdjustPowerSum(delta)`. `MemberCount` aynı. Derleme geçti
-- [x] `GET /api/battles/highlights` (9 Ara) — sayfalı `IsHighlighted` listesi. Action `GetById` üstünde. Scalar denenmedi. İşareti kim koyacağı sonraki iş
-- [ ] Dilim 5 devam: highlights; Arena FE playback
-- [ ] Dashboard ekranı — sayfa modelinde; dövüş tablosundan sonra; giriş varsayılanı hâlâ `/characters`
+- [x] `GET /api/battles/highlights` (9 Ara) — sayfalı `IsHighlighted` listesi. Action `GetById` üstünde. İşareti kim koyacağı sonraki iş
+- [x] Arena FE Fight (9–10 Ara) — takım seç, `POST`, iki lineup, Steps tablosu. Aralıklı oynatma yok
+- [x] History + battle detail (14 Ara) — `/arena/history`, `/arena/battles/:id`; özette kullanıcı ve takım adı
+- [x] Highlights FE (24 Ara) — `/arena/highlights`; `IsHighlighted` SQL ile işaretlenebilir
+- [x] Karakter harita alanları (24–25 Ara) — `CountryCode` / `Latitude` / `Longitude`; migration `AddCharacterMapLocation`; GET/Create/Edit; boş üçlü serbest
+- [x] Dashboard harita dilimi (25 Ara) — `GET /api/dashboard/map`; `DashboardPage` + `DashboardMap`; giriş `/`
+- [ ] `IsHighlighted` kim işaretler
+- [ ] Arena Fight aralıklı oynatma
+- [ ] Dashboard diğer widget’lar — puan, W/L, rarity chart, son dövüşler
 
 ## Karar notları
 
@@ -303,7 +309,7 @@ Detay: `PROJE_MANTIGI.md`
 - **Dövüş kilidi (19 Eki, 7 Ara teyit):** 5 yer, rakip `POST` içinde, iki vuruş, isabet karşılaştırma (kura yok), beraberlik 25 puan, WebSocket sonra. Detay bölüm 2. 3 Aralık’ta yazılan “oyuncu `opponentTeamId` seçer” kararı 7 Aralık’ta silindi. Gövde `{ teamId }` kalır.
 - **Arena POST (2 Ara, Adım 41):** Hesap sunucuda tek istek. İsim borcu Adım 42’de kapandı: `AttackerName` / `TargetName`. `Order` aynı adımda. Oynatma sırası `TurnNumber` + `Sequence` ile kurulmaz. `Sequence` bir karakterin hareketinde 1 = Normal, 2 = Technique’dir.
 - **Rakip seçiminin ölçeği (7 Ara):** Kural en yakın güç. Ders, milyon takım arasından o takımı uygulamanın belleğine taşımadan bulmaktır. `FindClosestOpponentTeamAsync` bugün `ToListAsync` ile adayları çeker, `foreach` içinde her takıma ayrı üye ve karakter sorgusu atar. Az satırda doğru, büyüyünce istek başına sorgu sayısı takım sayısıyla artar.
-- **Dashboard (19 Eki):** Light Blue yerleşim, gerçek SQL + seed harita verisi; e-ticaretten önce ekran, dövüş tablosundan sonra implement.
+- **Dashboard (19 Eki kilit, 25 Ara ilk dilim):** Light Blue dünya haritası (`worldLow` + pin). Karakter ülkesi eserin çıktığı ülke (`JP` = One Piece). Pin’ler üst üste binmesin diye her karakterin ayrı koordinatı var. Ülke bilinmiyorsa üç alan `NULL`; `0,0` kullanılmaz. Diğer widget’lar sonra.
 
 - Mega Grid yok; `CharacterCard` + sayfa CSS grid.
 - **Renk:** Giriş/kayıt 22 Eki’den beri kabuk gradient + `#1c2146` kart (`AuthLayout` / `AuthForm`). `index.css` mor token’ları duruyor; kabuk sayfaları onları ezmiyor.
@@ -350,10 +356,11 @@ Detay: `PROJE_MANTIGI.md`
 ReactBattleArena — CHECKPOINT.md, PROJE_MANTIGI.md, PROJE_EKLEMELERI.md ve
 CursorMarkdowns/Sayfa-Modeli.md oku. Cursor yönlendirme; kod VS Code’da.
 Adım 36–42: profil; combat stats; search; Teams; Arena POST; GET list/id;
-event isimleri ve Order. Rakip sunucuda, en yakın güç. 3 Ara oyuncu seçimi
-7 Ara’da silindi. Sıradaki ders FindClosest ölçeği. Highlights ve Arena FE
-yazılmadı. Admin başkasını update şimdilik yok. Yetki JWT’de değil.
-Refresh ≠ permission.
+event isimleri ve Order. Rakip sunucuda, en yakın güç. Arena FE: Fight,
+History, Detail, Highlights. Karakter harita alanları isteğe bağlı.
+Dashboard `/` dünya haritası + pin. Kalan: highlight işareti, Fight oynatma,
+Dashboard diğer widget. Admin başkasını update şimdilik yok. Yetki JWT’de
+değil. Refresh ≠ permission.
 ```
 ## Not düzeltme thread’i açılış cümlesi (kopyala)
 

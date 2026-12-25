@@ -18,6 +18,9 @@ public sealed record CharacterRowDto(
     int BaseAccuracy,
     int BaseForesight,
     string? ImageUrl,
+    string? CountryCode,
+    decimal? Latitude,
+    decimal? Longitude,
     DateTime CreatedAtUtc);
 
 public sealed record PagedCharacterRowsResult(

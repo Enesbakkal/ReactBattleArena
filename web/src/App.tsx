@@ -18,6 +18,7 @@ import ArenaPage from './ArenaPage'
 import ArenaHistoryPage from './ArenaHistoryPage'
 import ArenaHighlightsPage from './ArenaHighlightsPage'
 import ArenaBattleDetailPage from './ArenaBattleDetailPage'
+import DashboardPage from './DashboardPage'
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
       <Route path="/register" element={<RegisterPage />} />
 
       <Route element={<AppLayout />}>
+        <Route path="/" element={<DashboardPage />} />
         <Route path="/characters" element={<CharactersPage />} />
         <Route path="/characters/new" element={<CharacterCreatePage />} />
         <Route path="/characters/:id/edit" element={<CharacterEditPage />} />
@@ -44,11 +46,12 @@ function App() {
         <Route path="/profile/password" element={<ChangePasswordPage />} />
       </Route>
 
-      <Route path="/" element={<Navigate to="/characters" replace />} />
-      <Route path="*" element={<Navigate to="/characters" replace />} />
+      {/* <Route path="*" element={<Navigate to="/" replace />} /> */}
+        <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }
 //Rota App.tsx içindedir. /characters/:id/edit, /characters/:id rotasından önce durur. Daha genel rota önce gelseydi edit kelimesi bir id sanılırdı.
+// Giriş yapılmış kabukta / Dashboard açar. Eski /dashboard rotası kalktı. Bilinmeyen adres de / olur.
 
 export default App

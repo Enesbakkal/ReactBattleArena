@@ -35,6 +35,9 @@ public sealed class GetCharacterByIdQueryHandler
                 c.BaseForesight,
                 c.BaseSpeed,
                 c.ImageUrl,
+                 c.CountryCode,
+                c.Latitude, // Sıra DTO’daki sıra ile aynı olmalı. Record eşlemesi isimle değil, pozisyonla yapılır. Latitude ile Longitude yer değiştirirse harita noktası denize düşer.
+                c.Longitude,
                 c.CreatedAtUtc))
             .FirstOrDefaultAsync(cancellationToken);
     }
