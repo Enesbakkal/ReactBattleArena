@@ -19,6 +19,7 @@ type DashboardMapProps = {
 function DashboardMap({ pins }: DashboardMapProps) {
   const mapRef = useRef<am4maps.MapChart | null>(null)
   const placeSeriesRef = useRef<am4maps.MapImageSeries | null>(null)
+  const boxRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const map = am4core.create('dashboard-map', am4maps.MapChart)
@@ -62,11 +63,25 @@ function DashboardMap({ pins }: DashboardMapProps) {
   }, [])
 
   useEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+
+    const observer = new ResizeObserver(() => {
+      mapRef.current?.invalidate()
+    })
+
+    observer.observe(box)
+    return () => observer.disconnect()
+
+    // invalidate() amCharts’e “kutunun ölçüsü değişti, yeniden çiz” der. Top damage listesi gelince satır uzar. Harita eski 420 pikselde kalırsa altta boşluk görünür. ResizeObserver kutu boyunu izler.
+  }, [])
+
+  useEffect(() => {
     if (!placeSeriesRef.current) return
     placeSeriesRef.current.data = pins
   }, [pins])
 
-  return <div id="dashboard-map" className={s.map} />
+  return <div id="dashboard-map" ref={boxRef} className={s.map} />
 }
 
 export default DashboardMap

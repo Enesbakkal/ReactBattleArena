@@ -25,4 +25,22 @@ public sealed class DashboardController : ControllerBase
         var result = await _mediator.Send(new GetDashboardMapQuery(), cancellationToken);
         return Ok(result);
     }
+
+    [HttpGet("leaders")]
+    [ProducesResponseType(typeof(DashboardLeadersDto), StatusCodes.Status200OK)]
+    public async Task<ActionResult<DashboardLeadersDto>> GetLeaders(
+        CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetDashboardLeadersQuery(), cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("overview")]
+    [ProducesResponseType(typeof(DashboardOverviewDto), StatusCodes.Status200OK)]
+    public async Task<ActionResult<DashboardOverviewDto>> GetOverview(
+        CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(new GetDashboardOverviewQuery(), cancellationToken);
+        return Ok(result);
+    }
 }
