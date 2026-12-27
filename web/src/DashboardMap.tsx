@@ -27,6 +27,7 @@ function DashboardMap({ pins }: DashboardMapProps) {
     map.geodata = am4geodata_worldLow
     map.projection = new am4maps.projections.Miller()
     map.homeZoomLevel = 1
+    map.responsive.enabled = true
 
     const polygonSeries = map.series.push(new am4maps.MapPolygonSeries())
     polygonSeries.useGeodata = true
@@ -67,13 +68,14 @@ function DashboardMap({ pins }: DashboardMapProps) {
     if (!box) return
 
     const observer = new ResizeObserver(() => {
-      mapRef.current?.invalidate()
+      const map = mapRef.current
+      if (!map) return
+      map.invalidate()
+      map.goHome(0)
     })
 
     observer.observe(box)
     return () => observer.disconnect()
-
-    // invalidate() amCharts’e “kutunun ölçüsü değişti, yeniden çiz” der. Top damage listesi gelince satır uzar. Harita eski 420 pikselde kalırsa altta boşluk görünür. ResizeObserver kutu boyunu izler.
   }, [])
 
   useEffect(() => {

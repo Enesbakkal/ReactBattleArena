@@ -8,7 +8,9 @@ public sealed record GetDashboardOverviewQuery
 public sealed record DashboardOverviewDto(
     IReadOnlyList<DashboardUniverseDto> Universes,
     IReadOnlyList<DashboardRecentBattleDto> RecentBattles,
-    IReadOnlyList<DashboardTopTeamDto> TopTeams);
+    IReadOnlyList<DashboardTopTeamDto> TopTeams,
+    IReadOnlyList<DashboardOutcomeDto> Outcomes,
+    IReadOnlyList<DashboardRarityDto> Rarities);
 
 public sealed record DashboardUniverseDto(
     string Universe,
@@ -27,3 +29,11 @@ public sealed record DashboardTopTeamDto(
     string Name,
     string OwnerUserName,
     int PowerSum);
+
+public sealed record DashboardOutcomeDto(
+    string Outcome,
+    int Count);
+
+public sealed record DashboardRarityDto(
+    int Rarity,
+    int Count);

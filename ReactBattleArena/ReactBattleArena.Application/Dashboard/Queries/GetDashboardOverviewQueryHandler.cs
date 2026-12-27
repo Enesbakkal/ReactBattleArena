@@ -1,12 +1,7 @@
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using ReactBattleArena.Application.Abstractions;
-using ReactBattleArena.Application.Battles.Queries;
 using ReactBattleArena.Domain.Battles;
-using System.Net.ServerSentEvents;
-using System.Runtime.Intrinsics.X86;
-using static System.Net.WebRequestMethods;
 
 namespace ReactBattleArena.Application.Dashboard.Queries;
 
@@ -82,7 +77,51 @@ public sealed class GetDashboardOverviewQueryHandler
             .Take(5)
             .ToListAsync(cancellationToken);
 
-        return new DashboardOverviewDto(universes, recentBattles, topTeams);
+        var outcomeRows = await _db.Battles
+            .AsNoTracking()
+            .GroupBy(b => b.Outcome)
+            .Select(g => new
+            {
+                Outcome = g.Key,
+                Count = g.Count()
+            })
+            .ToListAsync(cancellationToken);
+
+        var outcomes = new[]
+            {
+                BattleOutcome.InitiatorWin,
+                BattleOutcome.OpponentWin,
+                BattleOutcome.Draw
+            }
+            .Select(outcome => new DashboardOutcomeDto(
+                outcome.ToString(),
+                outcomeRows.FirstOrDefault(x => x.Outcome == outcome)?.Count ?? 0))
+            .Where(x => x.Count > 0)
+            .ToList();
+
+        var rarityRows = await _db.Characters
+            .AsNoTracking()
+            .GroupBy(c => c.Rarity)
+            .Select(g => new
+            {
+                Rarity = g.Key,
+                Count = g.Count()
+            })
+            .ToListAsync(cancellationToken);
+
+        var rarities = Enumerable.Range(1, 5)
+            .Select(rarity => new DashboardRarityDto(
+                rarity,
+                rarityRows.FirstOrDefault(x => x.Rarity == rarity)?.Count ?? 0))
+            .Where(x => x.Count > 0)
+            .ToList();
+
+        return new DashboardOverviewDto(
+            universes,
+            recentBattles,
+            topTeams,
+            outcomes,
+            rarities);
     }
 
     private static string WinnerName(
@@ -98,10 +137,3 @@ public sealed class GetDashboardOverviewQueryHandler
         };
     }
 }
-
-//Evren sorgusu katalogdaki karakter sayısını saymaz.Takıma yazılmış her yuvayı sayar.
-//Aynı karakter iki takımda varsa iki kez sayılır. “Takımlarda en çok hangi evren kullanılıyor” sorusu budur.
-//Son dövüşlerde Where ile kullanıcı süzülmez. GetMyBattlesQueryHandler kullanıcı süzer; bu handler süzmez.İsim okuma aynıdır: Users.UserName, sistem rakibinde "System".
-//WinnerName outcome enum’una bakar.InitiatorWin ise başlatanın adı, OpponentWin ise rakibin adı, diğer durumda Draw.
-//Güçlü takım listesine yalnız 5 üyesi dolu takım girer. Boş veya yarım takım PowerSum düşük olsa da yarışa girmez; dolu takım kuralı Arena ile aynıdır.
-//MediatR bu handler’ı ayrıca kaydetmez.

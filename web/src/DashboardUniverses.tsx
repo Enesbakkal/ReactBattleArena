@@ -49,7 +49,7 @@ function DashboardUniverses({ rows }: DashboardUniversesProps) {
   }, [rows])
 
   return (
-    <section className={s.box}>
+    <section className={s.box} style={{ borderLeft: '3px solid #7aa2ff' }}>
       <h2>Top universes</h2>
       {rows.length === 0 ? (
         <p className={s.empty}>No teams yet.</p>

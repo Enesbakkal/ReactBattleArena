@@ -15,7 +15,7 @@ type DashboardRecentBattlesProps = {
 
 function DashboardRecentBattles({ rows }: DashboardRecentBattlesProps) {
   return (
-    <section className={s.box}>
+    <section className={s.box} style={{ borderLeft: '3px solid #ff8a5b' }}>
       <h2>Recent battles</h2>
       {rows.length === 0 ? (
         <p className={s.empty}>No battles yet.</p>
