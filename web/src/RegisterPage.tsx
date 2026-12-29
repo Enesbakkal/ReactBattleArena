@@ -46,24 +46,24 @@ function RegisterPage() {
       })  
 
       if (!response.ok) {
-        setError('Kayıt başarısız (kullanıcı/email dolu veya validation)')
+        setError('Registration failed')
         return
       }
       navigate('/login', { state: { registered: true } })
     } catch { // Ağ yoksa, sertifika veya CORS yüzünden fetch reddederse catch çalışır. O dalda HTTP cevabı yoktur.
-      setError('API’ye ulaşılamadı (backend çalışıyor mu?)')
+      setError('Could not reach API')
     }
   }
 //Input, metni kendi içinde tutmaz. value state'i gösterir, onChange state'i yazar. Buna controlled input denir.
 return (
   <AuthLayout
     title="Battle Arena"
-    subtitle="Yeni hesap aç."
+    subtitle="Create a new account."
   >
     <form className={s.form} onSubmit={handleSubmit}>
       <div>
         <label className={s.label} htmlFor="userName">
-          Kullanıcı adı
+          Username
         </label>
         <div className={s.field}>
           <input
@@ -77,7 +77,7 @@ return (
       </div>
       <div>
         <label className={s.label} htmlFor="email">
-          E-posta
+          Email
         </label>
         <div className={s.field}>
           <input
@@ -91,7 +91,7 @@ return (
       </div>
       <div>
         <label className={s.label} htmlFor="displayName">
-          Görünen ad (opsiyonel)
+          Display name (optional)
         </label>
         <div className={s.field}>
           <input
@@ -105,7 +105,7 @@ return (
       </div>
       <div>
         <label className={s.label} htmlFor="password">
-          Şifre
+          Password
         </label>
         <div className={s.field}>
           <input
@@ -118,12 +118,12 @@ return (
         </div>
       </div>
       <button className={s.submit} type="submit">
-        Kayıt ol
+        Register
       </button>
       {error && <p className={s.error}>{error}</p>}
-      <p className={s.hint}>Zaten hesabın var mı?</p>
+      <p className={s.hint}>Already have an account?</p>
       <Link className={s.link} to="/login">
-        Giriş yap
+        Sign in
       </Link>
     </form>
   </AuthLayout>

@@ -4,7 +4,7 @@ import { useUserId } from './PermissionContext'
 function MyProfilePage() {
   const userId = useUserId()
 
-  if (!userId) return <p>Oturum bilgisi yok</p>
+  if (!userId) return <p>No session</p>
 
   return <UserProfilePanel userId={userId} />
 }

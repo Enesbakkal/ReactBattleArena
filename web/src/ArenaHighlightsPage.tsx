@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { apiFetch } from './api'
 import s from './ArenaList.module.scss'
+import './CharactersPage.css'
 // useState listedeki kartları tutar. useEffect sayfa açılınca ilk GET’i atar. useCallback loadPage fonksiyonunu sabitler; History’de de böyleydi, yoksa useEffect her render’da yeniden koşar. useRef listenin altındaki sentinel div içindir; IntersectionObserver o elemanı izler.
 // Link geri gidiş, useNavigate karta tıklayınca /arena/battles/:id açmak içindir. apiFetch senin HttpClient karşılığın: Bearer ekler, 401’de refresh dener. s, History ile aynı SCSS modülüdür; yeni sınıf yazmıyoruz.
 
@@ -76,7 +77,7 @@ function ArenaHighlightsPage() {
     <div className={s.page}>
       <div className={s.header}>
         <h1>Highlights</h1>
-        <Link to="/arena">Back to Arena</Link>
+        <Link className="characters-page__back" to="/arena">Back to Arena</Link>
       </div>
 
       {error ? <p className={s.error}>{error}</p> : null}

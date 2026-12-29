@@ -1,7 +1,5 @@
-import { useEffect } from 'react'
-import * as am4core from '@amcharts/amcharts4/core'
-import * as am4charts from '@amcharts/amcharts4/charts'
-import s from './DashboardUniverses.module.scss'
+import { useMemo } from 'react'
+import CategoryColumnChart, { type ColumnRow } from './CategoryColumnChart'
 
 export type UniverseUse = {
   universe: string
@@ -13,50 +11,26 @@ type DashboardUniversesProps = {
 }
 
 function DashboardUniverses({ rows }: DashboardUniversesProps) {
-  useEffect(() => {
-    if (rows.length === 0) return
-
-    const chart = am4core.create('universe-chart', am4charts.XYChart)
-    chart.data = rows
-    chart.background.fill = am4core.color('#17193b')
-    chart.paddingRight = 12
-
-    const categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis())
-    categoryAxis.dataFields.category = 'universe'
-    categoryAxis.renderer.labels.template.fill = am4core.color('#e0e0e1')
-    categoryAxis.renderer.grid.template.stroke = am4core.color('#040620')
-    categoryAxis.renderer.minGridDistance = 20
-    categoryAxis.title.text = 'Universe'
-    categoryAxis.title.fill = am4core.color('#e0e0e1')
-
-    const valueAxis = chart.yAxes.push(new am4charts.ValueAxis())
-    valueAxis.min = 0
-    valueAxis.renderer.labels.template.fill = am4core.color('#e0e0e1')
-    valueAxis.renderer.grid.template.stroke = am4core.color('#040620')
-    valueAxis.title.text = 'Team slots'
-    valueAxis.title.fill = am4core.color('#e0e0e1')
-
-    const series = chart.series.push(new am4charts.ColumnSeries())
-    series.dataFields.valueY = 'count'
-    series.dataFields.categoryX = 'universe'
-    series.columns.template.fill = am4core.color('#4179cf')
-    series.columns.template.stroke = am4core.color('#4179cf')
-    series.columns.template.tooltipText = '{categoryX}: {valueY} team slots'
-
-    return () => {
-      chart.dispose()
-    }
-  }, [rows])
+  const columns: ColumnRow[] = useMemo(
+    () =>
+      rows.map((row) => ({
+        category: row.universe,
+        value: row.count,
+      })),
+    [rows],
+  )
 
   return (
-    <section className={s.box} style={{ borderLeft: '3px solid #7aa2ff' }}>
-      <h2>Top universes</h2>
-      {rows.length === 0 ? (
-        <p className={s.empty}>No teams yet.</p>
-      ) : (
-        <div id="universe-chart" className={s.chart} />
-      )}
-    </section>
+    <CategoryColumnChart
+      chartId="universe-chart"
+      title="Top universes"
+      rows={columns}
+      emptyText="No teams yet."
+      accent="#7aa2ff"
+      categoryTitle="Universe"
+      valueTitle="Team slots"
+      tooltipText="{categoryX}: {valueY} team slots"
+    />
   )
 }
 

@@ -8,4 +8,5 @@ public static class PermissionCodes
     public const string ShopItemsCreate = "shop.items.create";
     public const string UsersCreate = "users.create";
     public const string UsersDelete = "users.delete";
+    public const string BattlesHighlight = "battles.highlight";
 }

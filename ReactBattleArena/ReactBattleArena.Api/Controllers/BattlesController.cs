@@ -1,10 +1,14 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ReactBattleArena.Api.Authorization;
 using ReactBattleArena.Api.Contracts;
 using ReactBattleArena.Application.Battles.Commands;
 using ReactBattleArena.Application.Battles.Queries;
+using ReactBattleArena.Domain.Authorization;
 using System.Security.Claims;
+using ReactBattleArena.Api.Authorization;
+using ReactBattleArena.Domain.Authorization;
 
 
 namespace ReactBattleArena.Api.Controllers;
@@ -87,6 +91,22 @@ public sealed class BattlesController : ControllerBase
             cancellationToken);
 
         return Ok(result);
+    }
+
+    [HttpPut("{id:guid}/highlight")]
+    [HasPermission(PermissionCodes.BattlesHighlight)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetHighlight(
+    Guid id,
+    [FromBody] SetBattleHighlightRequest body,
+    CancellationToken cancellationToken)
+    {
+        var updated = await _mediator.Send(
+            new SetBattleHighlightCommand(id, body.IsHighlighted),
+            cancellationToken);
+
+        return updated ? NoContent() : NotFound();
     }
 
     [HttpGet("{id:guid}")]

@@ -74,7 +74,7 @@ function CharactersPage() {
       const response = await apiFetch(`/api/characters?${params.toString()}`)
 
       if(!response.ok) {
-        setError('Karakterler Alınmadı')
+        setError('Could not load characters')
         return
       }
 
@@ -89,7 +89,7 @@ function CharactersPage() {
       // buraya artık gerek kalmadı çünkü me authorization'ı artık applayoutdan yapmaya karar verdik
 
     }catch {
-      setError('API’ye ulaşılamadı')
+      setError('Could not reach API')
     }  
   }
 
@@ -105,7 +105,7 @@ function CharactersPage() {
   return (
     <div className="characters-page">
       <div className="characters-page__header">
-        <h1>Karakterler</h1>
+        <h1>Characters</h1>
         <div className="characters-page__actions">
           <ListSearchBar
             value={searchDraft}
@@ -114,7 +114,7 @@ function CharactersPage() {
             placeholder="Search name or universe…"
           />
           {hasPermission(permissions, PERMISSIONS.charactersCreate) && (
-            <Link to="/characters/new">Karakter ekle</Link>
+            <Link to="/characters/new">Add character</Link>
           )}
             {/* Evet: charactersCreate (yani "characters.create") listede varsa Karakter ekle çizilir. Alttakiler de aynı fikir: characters.update varsa Düzenle, characters.delete varsa Sil.
             &&’in solundaki koşul, sağındaki Link değil. JavaScript şöyle çalışır: A && B — A yanlışsa B’ye hiç bakılmaz, sonuç false olur; A doğruysa sonuç B’dir. 

@@ -27,7 +27,7 @@ function Sidebar({ open }: SidebarProps) {
             to="/characters"
             className={({ isActive }) => (isActive ? `${s.link} ${s.active}` : s.link)}
           >
-            Karakterler
+            Characters
           </NavLink>
         </li>
         <li>

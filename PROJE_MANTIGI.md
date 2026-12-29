@@ -4,7 +4,7 @@
 
 - Anime, film ve çizgi roman karakterlerinden oluşan bir koleksiyon platformu
 - Kullanıcılar takımlarına karakter seçer ve başka kullanıcılarla battle arena'da kapışır
-- Kazanılan puanlarla sistemde tutulan görseller veya anime figürleri kazanılır
+- Puan dövüşten gelir. Ödül / e-ticaret bu 6 adımlık yolun parçası değildir; sonra ayrı modül olabilir
 - Referans backend: `D:\BattleArenaAndFigures\BattleArena` mimarisi
 
 ## Kullanıcı Akışı
@@ -16,7 +16,6 @@
 - Arena'da kendi takımıyla savaş. Rakibi sunucu seçer: en yakın güçteki dolu takım, yoksa sistem dizilimi
 - History, Highlights ve dövüş kaydını aç
 - Kazanınca puan kazan
-- Puanları ödül kataloğunda (resim, figür vb.) harca
 
 ## Teknoloji Yığını
 
@@ -101,13 +100,13 @@ Admin rolüne seed edilir. Migration: `DropUserRoleColumn`.
 - Savaş hesabı — `POST` motoru duruyor (Adım 41). Okuma, isim ve `Order` Adım 42
 - Eşleşme — sunucu, `PowerSum` ile en yakın dolu takımı seçer. 7 Aralık 2026: oyuncu rakip id’si göndermez. 9 Aralık: seçim `MemberCount` + `PowerSum` ile iki `TOP 1`
 - Arena FE — Fight, History, Detail, Highlights (10–24 Aralık)
-- Dashboard — 25 Aralık: `/` dünya haritası, `GET /api/dashboard/map`. Diğer widget’lar sonra
+- Dashboard — harita, widget’lar, puan şeridi, ortak chart
 - Puan sistemi — kazanan 100, beraberlik 25. Bu kapı kullanıcı takımınadır
+- Karakter detayı aynı sütun chart’ı kendi savaş sayılarıyla çağırır
 
-### Faz 4 — Ödül Sistemi
-- Puan ile ödül kazanma
-- Görsel ve figür kataloğu
-- Kullanıcı envanteri
+### Faz 4 — Ödül Sistemi (bu 6 adımdan çıktı, 29 Aralık 2026)
+- Bu React yolunun sıradaki işi değildir
+- Sonra ayrı modül olabilir; dil React kalmak zorunda değildir
 
 ## Proje Dizini
 

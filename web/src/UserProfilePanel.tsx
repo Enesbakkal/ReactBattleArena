@@ -36,7 +36,7 @@ function UserProfilePanel({ userId }: Props) {
         const response = await apiFetch(`/api/users/${userId}`)
         if (!response.ok) {
           if (!cancelled) {
-            setError(response.status === 404 ? 'Kullanıcı bulunamadı' : 'Profil alınamadı')
+            setError(response.status === 404 ? 'User not found' : 'Could not load profile')
             setUser(null)
           }
           return
@@ -44,7 +44,7 @@ function UserProfilePanel({ userId }: Props) {
         const data = await response.json()
         if (!cancelled) setUser(data)
       } catch {
-        if (!cancelled) setError('API’ye ulaşılamadı')
+        if (!cancelled) setError('Could not reach API')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -56,7 +56,7 @@ function UserProfilePanel({ userId }: Props) {
     }
   }, [userId])
 
-  if (loading) return <p>Yükleniyor…</p>
+  if (loading) return <p>Loading…</p>
   if (error) return <p className={s.error}>{error}</p>
   if (!user) return null
 
@@ -78,10 +78,10 @@ function UserProfilePanel({ userId }: Props) {
           <h1 className={s.name}>{fullName}</h1>
           <p className={s.userName}>@{user.userName}</p>
           <ul className={s.meta}>
-            <li>E-posta: {user.email ?? '—'}</li>
-            <li>Telefon: {user.phone ?? '—'}</li>
-            <li>Rol: {user.roles.length > 0 ? user.roles.join(', ') : '—'}</li>
-            <li>Puan: {user.points}</li>
+            <li>Email: {user.email ?? '—'}</li>
+            <li>Phone: {user.phone ?? '—'}</li>
+            <li>Role: {user.roles.length > 0 ? user.roles.join(', ') : '—'}</li>
+            <li>Points: {user.points}</li>
             <li>Disabled: {user.isDisabled ? 'Yes' : 'No'}</li>
           </ul>
         </div>
@@ -90,7 +90,7 @@ function UserProfilePanel({ userId }: Props) {
       <section className={s.activities}>
         <h2>Activities</h2>
         <p className={s.hint}>
-          Yazı ve yorum bu dilimde yok. Kolon yer tutucu.
+          Posts and comments are not in this slice yet.
         </p>
       </section>
     </div>

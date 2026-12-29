@@ -61,7 +61,7 @@ function AppLayout() {
   }
 
   if (!meLoaded) {
-  return <p>Yükleniyor…</p>
+  return <p>Loading…</p>
 }
 
   // function handleLogout() {

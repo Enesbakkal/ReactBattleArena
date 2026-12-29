@@ -8,7 +8,9 @@ import DashboardOutcomes, { type OutcomeSlice } from './DashboardOutcomes'
 import DashboardRarities, { type RaritySlice } from './DashboardRarities'
 import DashboardRecentBattles, { type RecentBattle } from './DashboardRecentBattles'
 import DashboardTopTeams, { type TopTeam } from './DashboardTopTeams'
+import DashboardPoints, { type Score } from './DashboardPoints'
 import s from './ArenaList.module.scss'
+import './CharactersPage.css'
 import layout from './DashboardPage.module.scss'
 
 type LeadersResponse = {
@@ -22,6 +24,14 @@ type OverviewResponse = {
   topTeams: TopTeam[]
   outcomes: OutcomeSlice[]
   rarities: RaritySlice[]
+  score: Score
+}
+
+const emptyScore: Score = {
+  points: 0,
+  wins: 0,
+  losses: 0,
+  draws: 0,
 }
 
 function DashboardPage() {
@@ -33,6 +43,7 @@ function DashboardPage() {
   const [topTeams, setTopTeams] = useState<TopTeam[]>([])
   const [outcomes, setOutcomes] = useState<OutcomeSlice[]>([])
   const [rarities, setRarities] = useState<RaritySlice[]>([])
+  const [score, setScore] = useState<Score>(emptyScore)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -72,6 +83,7 @@ function DashboardPage() {
         setTopTeams(overview.topTeams)
         setOutcomes(overview.outcomes)
         setRarities(overview.rarities)
+        setScore(overview.score)
       } catch {
         setError('Could not reach API')
       }
@@ -87,14 +99,18 @@ function DashboardPage() {
     }
   }, [])
 
-    return (
+  return (
     <div className={s.page}>
       <div className={s.header}>
         <h1>Dashboard</h1>
-        <Link to="/characters">Characters</Link>
+        <Link className="app-action" to="/characters">Characters</Link>
       </div>
 
       {error ? <p className={s.error}>{error}</p> : null}
+
+      <div className="mb-3">
+        <DashboardPoints score={score} />
+      </div>
 
       <div className="row g-3 mb-3">
         <div className="col-12 col-lg-8 d-flex">

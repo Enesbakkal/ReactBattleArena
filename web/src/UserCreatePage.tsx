@@ -4,6 +4,7 @@ import { apiFetch } from './api'
 import { hasPermission, PERMISSIONS } from './permissions'
 import { usePermissions } from './PermissionContext'
 import s from './EditProfilePage.module.scss'
+import './CharactersPage.css'
 
 function UserCreatePage() {
   const navigate = useNavigate()
@@ -62,7 +63,7 @@ function UserCreatePage() {
     <div className={s.page}>
       <div className={s.headerRow}>
         <h1>Add User</h1>
-        <Link className={s.back} to="/users">
+        <Link className="characters-page__back" to="/users">
           Back to list
         </Link>
       </div>

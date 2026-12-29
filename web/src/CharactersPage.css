@@ -79,6 +79,26 @@ a.characters-page__back:hover,
   color: #f4f4f5;
 }
 
+a.app-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: #4179cf;
+  color: #f4f4f5;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.app-action:hover {
+  background: #3568b0;
+  color: #f4f4f5;
+}
+
 .characters-form {
   display: grid;
   gap: 0.85rem;
@@ -197,6 +217,13 @@ a.characters-page__back:hover,
   color: var(--text);
 }
 
+.character-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 420px) minmax(280px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
 .character-detail {
   max-width: 420px;
   padding: 15px 20px;
@@ -205,6 +232,12 @@ a.characters-page__back:hover,
   background: rgba(0, 0, 0, 0.24);
   box-shadow: 0 25px 20px -20px rgba(0, 0, 0, 0.1), 0 0 15px rgba(0, 0, 0, 0.06);
   color: rgba(244, 244, 245, 0.9);
+}
+
+@media (max-width: 800px) {
+  .character-detail-layout {
+    grid-template-columns: 1fr;
+  }
 }
 
 .character-detail__image {

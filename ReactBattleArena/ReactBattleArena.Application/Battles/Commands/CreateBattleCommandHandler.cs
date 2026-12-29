@@ -337,7 +337,8 @@ public sealed class CreateBattleCommandHandler
             fighters,
             events,
             initiatorTeamName,
-            opponentTeamName);
+            opponentTeamName,
+            battle.IsHighlighted);
     }
 
     // Character + side/slot → JSON’a gidecek BattleFighterDto record’u.

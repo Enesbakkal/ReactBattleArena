@@ -63,8 +63,24 @@
 }
 
 .link {
-  text-align: center;
-  color: #d7e3ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: #474d84;
+  color: #f4f4f5;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link:hover {
+  background: #3a406e;
+  color: #f4f4f5;
 }
 
 .success {

@@ -2,7 +2,7 @@
 
 namespace ReactBattleArena.Application.Dashboard.Queries;
 
-public sealed record GetDashboardOverviewQuery
+public sealed record GetDashboardOverviewQuery(Guid UserId)
     : IRequest<DashboardOverviewDto>;
 
 public sealed record DashboardOverviewDto(
@@ -10,7 +10,14 @@ public sealed record DashboardOverviewDto(
     IReadOnlyList<DashboardRecentBattleDto> RecentBattles,
     IReadOnlyList<DashboardTopTeamDto> TopTeams,
     IReadOnlyList<DashboardOutcomeDto> Outcomes,
-    IReadOnlyList<DashboardRarityDto> Rarities);
+    IReadOnlyList<DashboardRarityDto> Rarities,
+    DashboardScoreDto Score);
+
+public sealed record DashboardScoreDto(
+    int Points,
+    int Wins,
+    int Losses,
+    int Draws);
 
 public sealed record DashboardUniverseDto(
     string Universe,

@@ -125,7 +125,7 @@ function CharacterCreatePage() {
       })
 
       if (response.status === 403) {
-        setFormError('Yetkin yok')
+        setFormError('You do not have permission')
         return
       }
 
@@ -133,12 +133,12 @@ function CharacterCreatePage() {
         const problem = await response.json().catch(() => null)
         const messages = problem?.errors
             ? Object.values(problem.errors).flat().join(' | ')
-            : problem?.title ?? `Hata ${response.status}`
+            : problem?.title ?? `Error ${response.status}`
         setFormError(String(messages))
         return
         }
 
-      setFormSuccess('Karakter eklendi')
+      setFormSuccess('Character created')
       setName('')
       setUniverse('')
       setBiography('')
@@ -152,7 +152,7 @@ function CharacterCreatePage() {
       // 403 kimlik vardır, characters.create join'de yoktur. Linki gizlemek bu 403 kararının yerine geçmez. 
       // Aynı access token, UserRoles veya RolePermissions değişince bir sonraki POST'ta başka sonuç verebilir.
     } catch {
-      setFormError('API’ye ulaşılamadı')
+      setFormError('Could not reach API')
     }
   }
 
@@ -171,21 +171,21 @@ function CharacterCreatePage() {
   return (
     <div className="characters-page">
       <div className="characters-page__header">
-        <h1>Karakter ekle</h1>
-        <Link className="characters-page__back" to="/characters">Listeye dön</Link>
+        <h1>Add character</h1>
+        <Link className="characters-page__back" to="/characters">Back to list</Link>
       </div>
 
       <form className="characters-form" onSubmit={handleCreate}>
-        <h2>Yeni karakter (Admin)</h2>
+        <h2>New character</h2>
         <div>
           <label>
-            Ad
+            Name
             <input value={name} onChange={(e) => setName(e.target.value)} />
           </label>
         </div>
         <div>
           <label>
-            Evren
+            Universe
             <input
               value={universe}
               onChange={(e) => setUniverse(e.target.value)}
@@ -194,7 +194,7 @@ function CharacterCreatePage() {
         </div>
         <div>
           <label>
-            Biyografi
+            Biography
             <input
               value={biography}
               onChange={(e) => setBiography(e.target.value)}
@@ -322,14 +322,14 @@ function CharacterCreatePage() {
             />
           </label>
         </div>
-        <button type="submit">Ekle</button>
+        <button type="submit">Add</button>
         {formError && <p>{formError}</p>}
         {formSuccess && <p>{formSuccess}</p>}
       </form>
 
-      <h2>Mevcut karakterler</h2>
+      <h2>Existing characters</h2>
       <p className="characters-hint">
-        Şimdilik önizleme (sık kullanılanlar backend sonra). Aynı kart grid.
+        Preview of the catalog. Same card grid.
       </p>
       <div className="characters-grid">
         {items.map((c) => (

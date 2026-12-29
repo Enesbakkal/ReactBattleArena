@@ -57,7 +57,7 @@ function LoginPage() {
       // Ağ, sertifika veya CORS yüzünden fetch reddederse catch çalışır.
 
       if (!response.ok) {
-        setError('Giriş başarısız')
+        setError('Login failed')
         return
       }
 
@@ -69,7 +69,7 @@ function LoginPage() {
 
     } catch (err) {
       console.error(err)
-      setError('API’ye ulaşılamadı (backend çalışıyor mu? F12 Console’a bak)')
+      setError('Could not reach API')
     }
   }
 
@@ -77,16 +77,16 @@ function LoginPage() {
   return (
   <AuthLayout
     title="Battle Arena"
-    subtitle="Kullanıcı adı veya e-posta ile giriş yap."
+    subtitle="Sign in with username or email."
   >
     <form className={s.form} onSubmit={handleSubmit}>
       <div>
         {registered && (
-          <p className={s.success}>Yeni kullanıcın oluşturuldu. Giriş yapabilirsin.</p>
+          <p className={s.success}>Your account was created. You can sign in.</p>
         )} 
         {/* && burada da error && ile aynı işi görür. Koşul true değilse React paragrafı çizmez. */}
         <label className={s.label} htmlFor="userNameOrEmail">
-          Kullanıcı adı veya e-posta
+          Username or email
         </label>
         <div className={s.field}>
           <svg className={s.icon} viewBox="0 0 24 24" aria-hidden="true">
@@ -104,7 +104,7 @@ function LoginPage() {
       </div>
       <div>
         <label className={s.label} htmlFor="password">
-          Şifre
+          Password
         </label>
         <div className={s.field}>
           <svg className={s.icon} viewBox="0 0 24 24" aria-hidden="true">
@@ -121,12 +121,12 @@ function LoginPage() {
         </div>
       </div>
       <button className={s.submit} type="submit">
-        Giriş
+        Sign in
       </button>
       {error && <p className={s.error}>{error}</p>}
-      <p className={s.hint}>Hesabın yok mu?</p>
+      <p className={s.hint}>No account yet?</p>
       <Link className={s.link} to="/register">
-        Kayıt ol
+        Register
       </Link>
     </form>
   </AuthLayout>

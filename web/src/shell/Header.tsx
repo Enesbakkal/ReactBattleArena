@@ -14,7 +14,7 @@ function Header({ onToggleSidebar, onLogout }: HeaderProps) {
         type="button"
         className={`${s.iconButton} ${s.burger}`}
         onClick={onToggleSidebar}
-        aria-label="Menü"
+        aria-label="Menu"
       >
         <BurgerIcon />
       </button>
@@ -22,7 +22,7 @@ function Header({ onToggleSidebar, onLogout }: HeaderProps) {
         type="button"
         className={s.iconButton}
         onClick={onLogout}
-        aria-label="Çıkış"
+        aria-label="Log out"
       >
         <PowerIcon />
       </button>

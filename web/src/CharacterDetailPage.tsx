@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import './CharactersPage.css'
 import { apiFetch, getToken } from './api'
 import { hasPermission, PERMISSIONS } from './permissions'
 import { usePermissions } from './PermissionContext'
+import CategoryColumnChart, { type ColumnRow } from './CategoryColumnChart'
 
 
 interface CharacterDetail {
@@ -41,7 +42,7 @@ function CharacterDetailPage() {
   useEffect(() => {
     async function load() {
       if (!token || !id) {
-        setError('Id veya token yok')
+        setError('Missing id or token')
         setLoading(false)
         return
       }
@@ -62,14 +63,14 @@ function CharacterDetailPage() {
         const response = await apiFetch(`/api/characters/${id}`)
 
         if (response.status === 404) {
-          setError('Karakter bulunamadı')
+          setError('Character not found')
           setCharacter(null)
           setLoading(false)
           return
         }
 
         if (!response.ok) {
-          setError('Karakter alınamadı')
+          setError('Could not load character')
           setLoading(false)
           return
         }
@@ -84,7 +85,7 @@ function CharacterDetailPage() {
         // }   bunu sildik çünkü app layouta ortak permission ekledik
 
       } catch {
-        setError('API’ye ulaşılamadı')
+        setError('Could not reach API')
       } finally {
         setLoading(false)
       }
@@ -93,6 +94,19 @@ function CharacterDetailPage() {
     load()
   }, [id, token])
 
+  const statRows: ColumnRow[] = useMemo(() => {
+    if (!character) return []
+    return [
+      { category: 'AT', value: character.baseAttack },
+      { category: 'DEF', value: character.baseDefense },
+      { category: 'SPD', value: character.baseSpeed },
+      { category: 'HP', value: character.baseHealth },
+      { category: 'TECH', value: character.baseTechnique },
+      { category: 'ACC', value: character.baseAccuracy },
+      { category: 'FORE', value: character.baseForesight },
+    ]
+  }, [character])
+
   if (!token) {
     return <Navigate to="/login" replace />
   }
@@ -100,7 +114,7 @@ function CharacterDetailPage() {
   async function handleDelete() {
     if (!id || !token) return
 
-    const ok = window.confirm('Bu karakteri silmek istediğine emin misin?')
+    const ok = window.confirm('Delete this character?')
     if (!ok) return
 
     setDeleteError('')
@@ -121,77 +135,89 @@ function CharacterDetailPage() {
       })
 
       if (response.status === 401) {
-        setDeleteError('Oturum yok — tekrar giriş yap')
+        setDeleteError('Session expired. Sign in again.')
         return
       }
 
       if (response.status === 403) {
-        setDeleteError('Yetkin yok (Admin gerekli)')
+        setDeleteError('You do not have permission')
         return
       }
 
       if (response.status === 404) {
-        setDeleteError('Karakter bulunamadı')
+        setDeleteError('Character not found')
         return
       }
 
       if (!response.ok) {
-        setDeleteError(`Silinemedi (${response.status})`)
+        setDeleteError(`Could not delete (${response.status})`)
         return
       }
 
       navigate('/characters')
     } catch {
-      setDeleteError('API’ye ulaşılamadı')
+      setDeleteError('Could not reach API')
     }
   }
 
   return (
     <div className="characters-page">
       <div className="characters-page__header">
-        <h1>Karakter detay</h1>
+        <h1>Character detail</h1>
         <div className="characters-page__actions">
           {hasPermission(permissions, PERMISSIONS.charactersUpdate) && (
-            <Link to={`/characters/${id}/edit`}>Düzenle</Link>
+            <Link to={`/characters/${id}/edit`}>Edit</Link>
           )}
           {hasPermission(permissions, PERMISSIONS.charactersDelete) && (
             <button type="button" onClick={handleDelete}>
-              Sil
+              Delete
             </button>
           )}
-          <Link className="characters-page__back" to="/characters">Listeye dön</Link>
+          <Link className="characters-page__back" to="/characters">Back to list</Link>
         </div>
       </div>
 
-      {loading && <p>Yükleniyor…</p>}
+      {loading && <p>Loading…</p>}
       {error && <p>{error}</p>}
       {deleteError && <p>{deleteError}</p>}
 
       {character && (
-        <article className="character-detail">
-          {character.imageUrl ? (
-            <img
-              src={character.imageUrl}
-              alt={character.name}
-              className="character-detail__image"
-            />
-          ) : (
-            <div className="character-card__placeholder">No image</div>
-          )}
-          <h2>{character.name}</h2>
-          <p>{character.universe}</p>
-          <p>Rarity {character.rarity}</p>
-          <p>
-            AT {character.baseAttack} · DEF {character.baseDefense} · SPD{' '}
-            {character.baseSpeed} · HP {character.baseHealth} · TECH{' '}
-            {character.baseTechnique} · ACC {character.baseAccuracy} · FORE{' '}
-            {character.baseForesight}
-          </p>
-          {character.biography && <p>{character.biography}</p>}
-          <p className="characters-hint">
-            Oluşturulma: {new Date(character.createdAtUtc).toLocaleString()}
-          </p>
-        </article>
+        <div className="character-detail-layout">
+          <article className="character-detail">
+            {character.imageUrl ? (
+              <img
+                src={character.imageUrl}
+                alt={character.name}
+                className="character-detail__image"
+              />
+            ) : (
+              <div className="character-card__placeholder">No image</div>
+            )}
+            <h2>{character.name}</h2>
+            <p>{character.universe}</p>
+            <p>Rarity {character.rarity}</p>
+            <p>
+              AT {character.baseAttack} · DEF {character.baseDefense} · SPD{' '}
+              {character.baseSpeed} · HP {character.baseHealth} · TECH{' '}
+              {character.baseTechnique} · ACC {character.baseAccuracy} · FORE{' '}
+              {character.baseForesight}
+            </p>
+            {character.biography && <p>{character.biography}</p>}
+            <p className="characters-hint">
+              Created: {new Date(character.createdAtUtc).toLocaleString()}
+            </p>
+          </article>
+          <CategoryColumnChart
+            chartId="character-stats-chart"
+            title="Combat stats"
+            rows={statRows}
+            emptyText="No stats."
+            accent="#7aa2ff"
+            categoryTitle="Stat"
+            valueTitle="Value"
+            tooltipText="{categoryX}: {valueY}"
+          />
+        </div>
       )}
     </div>
   )

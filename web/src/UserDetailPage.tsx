@@ -4,7 +4,7 @@ import UserProfilePanel from './UserProfilePanel'
 function UserDetailPage() {
   const { id } = useParams()
 
-  if (!id) return <p>Kullanıcı bulunamadı</p>
+  if (!id) return <p>User not found</p>
 
   return <UserProfilePanel userId={id} />
 }

@@ -470,8 +470,10 @@ Okuma ve olay sırası diske indi. Rakip kuralı değişmedi: en yakın güç, y
 - [x] `Teams.MemberCount` + `PowerSum`: iki `TOP 1` seçim, Add/Remove, karakter `Update` farkı (9 Ara)
 - [x] Arena FE Fight + History + Detail + Highlights (10–24 Ara)
 - [x] Karakter `CountryCode` / `Latitude` / `Longitude` + Dashboard harita dilimi; giriş `/` (25 Ara)
-- [ ] Dashboard diğer widget’lar; `IsHighlighted` işareti; Fight aralıklı oynatma
-- [ ] UI string’leri toplu EN (sidebar Karakterler vb.)
+- [x] Dashboard widget’lar + puan şeridi; Arena oynatma; Admin highlight
+- [x] UI string’leri EN; yazı linkler hap buton
+- [x] Ortak chart; karakter detayı savaş sayılarını çizer
+- [x] E-ticaret 6 adımlık yoldan çıktı (29 Ara) — sonra ayrı modül olabilir
 - [ ] Liste yükleme 3–4 sn gecikmesi (inceleme)
 - [ ] (İleride) Docker / Kubernetes / CI
 
@@ -815,7 +817,16 @@ Okuma ve olay sırası diske indi. Rakip kuralı değişmedi: en yakın güç, y
 - [x] `GetDashboardMapQuery` + `GET /api/dashboard/map`
 - [x] `DashboardPage` parent, `DashboardMap` child; amCharts `worldLow`
 - [x] Login ve `/` Dashboard
-- [ ] Özet şerit, chart, son dövüş listesi
+- [x] Özet şerit, chart, son dövüş listesi
+
+### Adım 48 — Oynatma, highlight, puan şeridi, ortak chart (29 Aralık 2026)
+
+- [x] Arena Fight / detail: 250 ms oynatma, Show all, düşen kart
+- [x] Admin `battles.highlight` + `PUT /api/battles/{id}/highlight`
+- [x] Dashboard puan şeridi: Points, Wins, Losses, Draws
+- [x] `SlicePieChart` + `CategoryColumnChart`; karakter detayı savaş sayılarını çizer
+- [x] UI EN; yazı linkler hap buton
+- [x] E-ticaret 6 adımlık yoldan çıktı; sonra ayrı modül olabilir
 
 ---
 
@@ -897,15 +908,15 @@ Okuma ve olay sırası diske indi. Rakip kuralı değişmedi: en yakın güç, y
 - [x] Savaş geçmişi API: `GET /api/battles` + `{id}` (Adım 42)
 - [x] Arena FE Fight, History, Detail, Highlights
 - [x] Dashboard dünya haritası dilimi (`/` + `GET /api/dashboard/map`)
-- [ ] Fight aralıklı oynatma; Dashboard diğer widget’lar
+- [x] Fight aralıklı oynatma; Dashboard widget’lar, puan şeridi, ortak chart
 
 ---
 
 
 
-## Faz 6 — Ödül Sistemi (ileride)
+## Faz 6 — Ödül Sistemi (bu 6 adımdan çıktı, 29 Aralık 2026)
 
-- [ ] Ödül kataloğu, puan ile alma, envanter
+- [ ] Ödül kataloğu, puan ile alma, envanter — bu React yolunun sıradaki işi değil; sonra ayrı modül olabilir
 
 ---
 

@@ -38,7 +38,7 @@ function CharacterEditPage() {
   useEffect(() => {
     async function load() {
       if (!token || !id) {
-        setLoadError('Id veya token yok')
+        setLoadError('Missing id or token')
         setLoading(false)
         return
       }
@@ -62,13 +62,13 @@ function CharacterEditPage() {
         const response = await apiFetch(`/api/characters/${id}`)
 
         if (response.status === 404) {
-          setLoadError('Karakter bulunamadı')
+          setLoadError('Character not found')
           setLoading(false)
           return
         }
 
         if (!response.ok) {
-          setLoadError('Karakter alınamadı')
+          setLoadError('Could not load character')
           setLoading(false)
           return
         }
@@ -90,7 +90,7 @@ function CharacterEditPage() {
         setLatitude(data.latitude != null ? String(data.latitude) : '')
         setLongitude(data.longitude != null ? String(data.longitude) : '') // GET JSON’da latitude sayı gelir. Input metin tutar; String(...) kutuya yazar. null ise kutu boş kalır.
       } catch {
-        setLoadError('API’ye ulaşılamadı')
+        setLoadError('Could not reach API')
       } finally {
         setLoading(false)
       }
@@ -151,17 +151,17 @@ function CharacterEditPage() {
       })
 
       if (response.status === 401) {
-        setFormError('Oturum yok — tekrar giriş yap')
+        setFormError('Session expired. Sign in again.')
         return
       }
 
       if (response.status === 403) {
-        setFormError('Yetkin yok')
+        setFormError('You do not have permission')
         return
       }
 
       if (response.status === 404) {
-        setFormError('Karakter bulunamadı')
+        setFormError('Character not found')
         return
       }
 
@@ -169,7 +169,7 @@ function CharacterEditPage() {
         const problem = await response.json().catch(() => null)
         const messages = problem?.errors
           ? Object.values(problem.errors).flat().join(' | ')
-          : problem?.title ?? `Hata ${response.status}`
+          : problem?.title ?? `Error ${response.status}`
         setFormError(String(messages))
         return
       }
@@ -177,7 +177,7 @@ function CharacterEditPage() {
       // 204 No Content — body yok; json() çağırma
       navigate(`/characters/${id}`) //sayfa 204 gövdesini json() ile açmaz. Adres /characters/{id} olur.
     } catch {
-      setFormError('API’ye ulaşılamadı')
+      setFormError('Could not reach API')
     }
   }
 
@@ -185,7 +185,7 @@ function CharacterEditPage() {
   return <Navigate to="/login" replace />
   }
   if (loading) {
-    return <p>Yükleniyor…</p>
+    return <p>Loading…</p>
   }
   if (!hasPermission(permissions, PERMISSIONS.charactersUpdate)) {
     return <Navigate to="/characters" replace />
@@ -196,24 +196,24 @@ function CharacterEditPage() {
   return (
     <div className="characters-page">
       <div className="characters-page__header">
-        <h1>Karakter düzenle</h1>
-        <Link className="characters-page__back" to={`/characters/${id}`}>Detaya dön</Link>
+        <h1>Edit character</h1>
+        <Link className="characters-page__back" to={`/characters/${id}`}>Back to detail</Link>
       </div>
 
-      {loading && <p>Yükleniyor…</p>}
+      {loading && <p>Loading…</p>}
       {loadError && <p>{loadError}</p>}
 
       {!loading && !loadError && (
         <form className="characters-form" onSubmit={handleSubmit}>
           <div>
             <label>
-              Ad
+              Name
               <input value={name} onChange={(e) => setName(e.target.value)} />
             </label>
           </div>
           <div>
             <label>
-              Evren
+              Universe
               <input
                 value={universe}
                 onChange={(e) => setUniverse(e.target.value)}
@@ -222,7 +222,7 @@ function CharacterEditPage() {
           </div>
           <div>
             <label>
-              Biyografi
+              Biography
               <input
                 value={biography}
                 onChange={(e) => setBiography(e.target.value)}
@@ -350,7 +350,7 @@ function CharacterEditPage() {
               />
             </label>
           </div>
-          <button type="submit">Kaydet</button>
+          <button type="submit">Save</button>
           {formError && <p>{formError}</p>}
         </form>
       )}

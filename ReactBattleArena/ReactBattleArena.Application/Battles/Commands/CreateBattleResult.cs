@@ -20,7 +20,8 @@ public sealed record BattleDetailDto(
     IReadOnlyList<BattleFighterDto> Fighters,
     IReadOnlyList<BattleEventDto> Events,
     string InitiatorTeamName,
-    string OpponentTeamName);
+    string OpponentTeamName,
+    bool IsHighlighted);
 
 public sealed record BattleFighterDto(
     string Side,

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ReactBattleArena.Application.Dashboard.Queries;
+using System.Security.Claims;
 
 namespace ReactBattleArena.Api.Controllers;
 
@@ -15,6 +16,13 @@ public sealed class DashboardController : ControllerBase
     public DashboardController(IMediator mediator)
     {
         _mediator = mediator;
+    }
+
+    private bool TryGetUserId(out Guid userId)
+    {
+        var idValue = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+        return Guid.TryParse(idValue, out userId);
     }
 
     [HttpGet("map")]
@@ -37,10 +45,16 @@ public sealed class DashboardController : ControllerBase
 
     [HttpGet("overview")]
     [ProducesResponseType(typeof(DashboardOverviewDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<DashboardOverviewDto>> GetOverview(
         CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new GetDashboardOverviewQuery(), cancellationToken);
+        if (!TryGetUserId(out var userId))
+            return Unauthorized();
+
+        var result = await _mediator.Send(
+            new GetDashboardOverviewQuery(userId),
+            cancellationToken);
         return Ok(result);
     }
 }

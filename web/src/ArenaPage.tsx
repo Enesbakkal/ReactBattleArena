@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from './api'
+import { remainingHealth } from './battlePlayback'
 import s from './ArenaPage.module.scss'
 import './CharactersPage.css'
 
@@ -37,9 +38,11 @@ type BattleEvent = {
 }
 
 type BattleResponse = {
+  id: string
   outcome: number
   turnCount: number
   isSystemOpponent: boolean
+  isHighlighted: boolean
   initiatorTeamName: string
   opponentTeamName: string
   fighters: BattleFighter[]
@@ -47,6 +50,7 @@ type BattleResponse = {
 }
 
 const outcomeText = ['InitiatorWin', 'OpponentWin', 'Draw']
+const STEP_MS = 250
 
 function fightersOn(fighters: BattleFighter[], side: string) {
   return fighters
@@ -54,9 +58,15 @@ function fightersOn(fighters: BattleFighter[], side: string) {
     .sort((a, b) => a.slotIndex - b.slotIndex)
 }
 
-function FighterCard({ fighter }: { fighter: BattleFighter }) {
+function FighterCard({
+  fighter,
+  currentHealth,
+}: {
+  fighter: BattleFighter
+  currentHealth: number
+}) {
   return (
-    <article className="character-card">
+    <article className={`character-card${currentHealth === 0 ? ` ${s.fallen}` : ''}`}>
       {fighter.imageUrl ? (
         <img src={fighter.imageUrl} alt={fighter.name} className="character-card__image" />
       ) : (
@@ -64,7 +74,7 @@ function FighterCard({ fighter }: { fighter: BattleFighter }) {
       )}
       <h3 className="character-card__name">{fighter.name}</h3>
       <p className={s.hp}>
-        {fighter.baseHealth} / {fighter.baseHealth}
+        {currentHealth} / {fighter.baseHealth}
       </p>
     </article>
   )
@@ -87,6 +97,7 @@ function ArenaPage() {
   const [teams, setTeams] = useState<TeamRow[]>([])
   const [error, setError] = useState('')
   const [battle, setBattle] = useState<BattleResponse | null>(null)
+  const [visibleCount, setVisibleCount] = useState(0)
 
   useEffect(() => {
     async function load() {
@@ -100,9 +111,23 @@ function ArenaPage() {
     void load()
   }, [])
 
+  useEffect(() => {
+    if (!battle) return
+    if (visibleCount >= battle.events.length) return
+
+    const timerId = window.setInterval(() => {
+      setVisibleCount((count) => Math.min(count + 1, battle.events.length))
+    }, STEP_MS)
+
+    return () => {
+      window.clearInterval(timerId)
+    }
+  }, [battle, visibleCount])
+
   async function fight(teamId: string) {
     setError('')
     setBattle(null)
+    setVisibleCount(0)
     const response = await apiFetch('/api/battles', {
       method: 'POST',
       body: { teamId },
@@ -112,12 +137,15 @@ function ArenaPage() {
       return
     }
     setBattle(await response.json())
+    setVisibleCount(0)
   }
 
+  const visibleEvents = battle ? battle.events.slice(0, visibleCount) : []
+  const playbackDone = battle !== null && visibleCount >= battle.events.length
   const mine = battle ? fightersOn(battle.fighters, 'Initiator') : []
   const opponent = battle ? fightersOn(battle.fighters, 'Opponent') : []
 
-    return (
+  return (
     <div className={s.page}>
       <h1>Arena</h1>
       {error ? <p>{error}</p> : null}
@@ -129,7 +157,7 @@ function ArenaPage() {
             return (
               <li key={team.id} className={s.team}>
                 <span>{team.name}</span>
-                                <div className={s.members}>
+                <div className={s.members}>
                   <button
                     type="button"
                     className={s.fight}
@@ -167,23 +195,54 @@ function ArenaPage() {
             <div className={s.rows}>
               <div className={s.line}>
                 {opponent.map((fighter) => (
-                  <FighterCard key={fighter.slotIndex} fighter={fighter} />
+                  <FighterCard
+                    key={fighter.slotIndex}
+                    fighter={fighter}
+                    currentHealth={remainingHealth(
+                      battle.fighters,
+                      visibleEvents,
+                      'Opponent',
+                      fighter.slotIndex,
+                    )}
+                  />
                 ))}
               </div>
               <div className={s.line}>
                 {mine.map((fighter) => (
-                  <FighterCard key={fighter.slotIndex} fighter={fighter} />
+                  <FighterCard
+                    key={fighter.slotIndex}
+                    fighter={fighter}
+                    currentHealth={remainingHealth(
+                      battle.fighters,
+                      visibleEvents,
+                      'Initiator',
+                      fighter.slotIndex,
+                    )}
+                  />
                 ))}
               </div>
             </div>
           </section>
           <section className={s.section}>
             <h2>Steps</h2>
-                        <p>
-              {outcomeText[battle.outcome]} in {battle.turnCount} turns.
-              {battle.isSystemOpponent ? ' System opponent.' : ''}
-            </p>
-                        <div className={s.step}>
+            <div className={s.playback}>
+              <p>
+                {playbackDone
+                  ? `${outcomeText[battle.outcome]} in ${battle.turnCount} turns.`
+                  : `Playing ${visibleCount} / ${battle.events.length}`}
+                {battle.isSystemOpponent ? ' System opponent.' : ''}
+              </p>
+              {!playbackDone ? (
+                <button
+                  type="button"
+                  className={s.showAll}
+                  onClick={() => setVisibleCount(battle.events.length)}
+                >
+                  Show all
+                </button>
+              ) : null}
+            </div>
+            <div className={s.step}>
               <table className="table table-striped table-hover mb-0">
                 <thead>
                   <tr>
@@ -198,7 +257,7 @@ function ArenaPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {battle.events.map((event, index) => (
+                  {visibleEvents.map((event, index) => (
                     <tr
                       key={index}
                       className={event.targetRemainingHealth === 0 ? s.dead : undefined}

@@ -4,6 +4,7 @@ export const PERMISSIONS = {
   charactersDelete: 'characters.delete',
   usersCreate: 'users.create',
   usersDelete: 'users.delete',
+  battlesHighlight: 'battles.highlight',
 } as const
 
 export function hasPermission(permissions: string[], code: string): boolean {

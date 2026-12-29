@@ -96,7 +96,8 @@ public sealed class GetBattleByIdQueryHandler
             fighters,
             mapped,
             initiatorTeamName,
-            opponentTeamName);
+            opponentTeamName,
+            battle.IsHighlighted);
     }
 }
 //Where üç kapı.InitiatorUserId sensen başlattığın dövüş.OpponentUserId sensen rakip olduğun dövüş.IsHighlighted true ise taraf olmasan da okunur.

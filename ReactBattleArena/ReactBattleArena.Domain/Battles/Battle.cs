@@ -45,6 +45,11 @@ public sealed class Battle
             FinishedAtUtc = utcNow,
         };
     }
+
+    public void SetHighlighted(bool isHighlighted)
+    {
+        IsHighlighted = isHighlighted;
+    }
 }
 
 // Tek dövüş satırı. Özet buradadır; vuruş listesi ayrı tablodadır.

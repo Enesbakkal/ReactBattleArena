@@ -25,7 +25,7 @@ Kod VS Code’da yazılır. Cursor yönlendirir; kullanıcı “yaz / uygula” 
 ---
 
 
-Giriş yapılmış sayfalar Light Blue kabuktadır. Kabuk `AppLayout` içindedir. Sol menü ve üst çubuk `web/src/shell` altındadır. Giriş ve kayıt kabuğun dışında, mor palette kalır. Menü altı modülü taşır: dashboard, karakter, takım, kullanıcı, arena, e-ticaret. Girişten sonra varsayılan adres Dashboard’dur. E-ticaret dashboard ve savaş tablosundan sonra yapılır. Canlı özet: `CHECKPOINT.md` bölüm 1–2.
+Giriş yapılmış sayfalar Light Blue kabuktadır. Kabuk `AppLayout` içindedir. Sol menü ve üst çubuk `web/src/shell` altındadır. Giriş ve kayıt kabuğun dışında, mor palette kalır. Menü beş modülü taşır: dashboard, karakter, takım, kullanıcı, arena. Girişten sonra varsayılan adres Dashboard’dur. E-ticaret 29 Aralık 2026’da bu 6 adımlık yoldan çıktı. Canlı özet: `CHECKPOINT.md` bölüm 1–2.
 
 ## Karakterler
 
@@ -135,9 +135,11 @@ flowchart TD
   karakter -->|"ayni chart bileseni"| karakter
 ```
 
-## E-ticaret
+## E-ticaret — bu 6 adımdan çıktı (29 Aralık 2026)
 
-E-ticaret dashboard ve savaş tablosundan sonra yapılır. Dört ekran şablondaki yerleşimle durur. Vitrin ürünleri listeler. Puanla veya parayla satın alma bu sıranın ardından gelir. Add to Bag şablonda durur ve bu sırada sepete satır yazmaz.
+E-ticaret artık bu ürün yolunun sıradaki adımı değildir. Sonra ayrı modül olabilir; Angular veya MAUI de seçilebilir. Aşağıdaki dört ekran eski taslaktır, bu sırayı kilitlemez.
+
+E-ticaret dashboard ve savaş tablosundan sonra yapılırdı. Dört ekran şablondaki yerleşimle durur. Vitrin ürünleri listeler. Puanla veya parayla satın alma bu sıranın ardından gelir. Add to Bag şablonda durur ve bu sırada sepete satır yazmaz.
 
 Product Management yöneticinin tablosudur. Kolonlar kimlik, resim, başlık, alt başlık, fiyat ve yıldızdır. Create Product forma gider. Edit aynı formu doldurur. Delete satırı siler. Arama ve sayfa boyutu vardır. Liste `GET /api/products` ile dolar.
 

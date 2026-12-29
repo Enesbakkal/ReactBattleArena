@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { apiFetch } from './api'
 import s from './ArenaList.module.scss'
+import './CharactersPage.css'
 
 const PAGE_SIZE = 20
 
@@ -74,7 +75,7 @@ function ArenaHistoryPage() {
     <div className={s.page}>
       <div className={s.header}>
         <h1>Battle history</h1>
-        <Link to="/arena">Back to Arena</Link>
+        <Link className="characters-page__back" to="/arena">Back to Arena</Link>
       </div>
 
       {error ? <p className={s.error}>{error}</p> : null}

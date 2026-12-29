@@ -27,20 +27,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 14px;
-  border: none;
-  border-radius: 6px;
-  background: #4179cf;
-  color: #fff;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #474d84;
+  color: #f4f4f5;
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.2;
+  font: inherit;
+  font-weight: 600;
   white-space: nowrap;
 
   &:hover {
-    background: #3568b0;
-    color: #fff;
+    background: #3a406e;
+    color: #f4f4f5;
   }
 }
 

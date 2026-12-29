@@ -1,6 +1,6 @@
 # Geliştirme Checkpoint
 
-Son güncelleme: 25 Aralık 2026 — Giriş sonrası rota `/` Dashboard. Dünya haritası `GET /api/dashboard/map` pin’lerini çizer. Karakterde `CountryCode` / `Latitude` / `Longitude` isteğe bağlı; üçü boşsa haritada yok. Arena Fight, History, Detail, Highlights ayakta. Kalan: `IsHighlighted` kim işaretler, Fight’ta aralıklı oynatma, Dashboard’un diğer widget’ları, UI string EN artığı.
+Son güncelleme: 29 Aralık 2026 — Ürün yolu 6 adım: giriş/kayıt, kullanıcı, karakter, takım, arena, dashboard. E-ticaret bu sıradan çıktı; sonra ayrı modül olabilir (Angular veya MAUI dahil). Arena oynatma ve Admin highlight yazıldı. Dashboard puan şeridi ve ortak chart duruyor. Karakter detayı `CategoryColumnChart` ile savaş sayılarını çizer.
 
 ## Yeni chat’e geçerken oku
 
@@ -14,7 +14,7 @@ Son güncelleme: 25 Aralık 2026 — Giriş sonrası rota `/` Dashboard. Dünya 
 
 ## 1. Sayfa modeli — 14 Ekim 2026 (19 Ekim güncellendi)
 
-Giriş yapılmış sayfalar Light Blue kabuktadır. Kabuk `AppLayout` içindedir. Sol menü ve üst çubuk `web/src/shell` altındadır. Giriş ve kayıt kabuğun dışında, mor palette kalır. Menü altı modülü taşır: dashboard, karakter, takım, kullanıcı, arena, e-ticaret. Girişten sonra varsayılan adres Dashboard’dur. E-ticaret dashboard ve savaş tablosundan sonra yapılır. Aynı metin: `CursorMarkdowns/Sayfa-Modeli.md`.
+Giriş yapılmış sayfalar Light Blue kabuktadır. Kabuk `AppLayout` içindedir. Sol menü ve üst çubuk `web/src/shell` altındadır. Giriş ve kayıt kabuğun dışında, mor palette kalır. Menü beş modülü taşır: dashboard, karakter, takım, kullanıcı, arena. Girişten sonra varsayılan adres Dashboard’dur. E-ticaret 29 Aralık 2026’da bu 6 adımlık yoldan çıktı. Aynı metin: `CursorMarkdowns/Sayfa-Modeli.md`.
 
 ### Karakterler
 
@@ -85,11 +85,11 @@ flowchart TD
 
 ### Arena
 
-Savaş sayfası kullanıcının takımını seçtirir ve dövüşü başlatır. Kapı sade kalır. Sayfa açılınca takım listesi okunur. Bu okuma Takımlarım’ın listesiyle aynıdır. Başlatma `POST /api/battles` ile `{ teamId }` gider. Rakibi sunucu seçer. Hesap ve sonuç aynı cevapta döner. 10 Aralık’ta Fight ekranı iki takım satırı ve kaydırılan Steps tablosu olarak yazıldı. Sayfa modelindeki aralıklı oynatma henüz yok. Ayrı oyun sayfası açılmaz. Formül ve puan bölüm 2’dedir.
+Savaş sayfası kullanıcının takımını seçtirir ve dövüşü başlatır. Kapı sade kalır. Sayfa açılınca takım listesi okunur. Bu okuma Takımlarım’ın listesiyle aynıdır. Başlatma `POST /api/battles` ile `{ teamId }` gider. Rakibi sunucu seçer. Hesap ve sonuç aynı cevapta döner. Fight ekranı iki takım satırı ve kaydırılan Steps tablosudur. Satırlar 250 ms aralıkla belirir; Show all aralığı atlar. Ayrı oyun sayfası açılmaz. Formül ve puan bölüm 2’dedir.
 
 Savaş geçmişi, kullanıcının başlattığı veya rakip olduğu bitmiş dövüşleri grid’de gösterir. İlk dilim çizilir. Listenin sonu görünürse sonraki dilim gelir. Her dilim `page` ve `pageSize` ile bir `GET` olur. ASP.NET bunu `Skip` ve `Take` ile okur. Karta basınca `GET /api/battles/{id}` olay listesini getirir.
 
-En güzel dövüşler `/arena/highlights` rotasındadır. Liste `IsHighlighted` işaretli dövüşleri okur. İşareti kim koyacağı sonraki iştir.
+En güzel dövüşler `/arena/highlights` rotasındadır. Liste `IsHighlighted` işaretli dövüşleri okur. İşareti Admin `battles.highlight` ile koyar.
 
 - `/arena` — takım seç, başlat, oynat
 - `/arena/history` — kişisel geçmiş
@@ -116,7 +116,7 @@ Dashboard Light Blue yerleşimindedir. Üstte özet şeritler, ortada büyük pa
 
 Sayılar şablondan kopya yazı olmaz. İki kaynaktan gelir. Birinci kaynak dövüş ve katalog satırlarıdır: kazanma, puan, nadirlik, son dövüşler `GroupBy`, `Count` ve `Sum` ile okunur. İkinci kaynak karakter satırındaki harita alanlarıdır: `CountryCode`, `Latitude`, `Longitude`. Borsa, e-posta ve takvim kopyalanmaz. Yerlerine arena özeti, karakter dağılımı, puan şeridi ve son dövüş listesi konur.
 
-25 Aralık 2026 canlı dilim: rota `/`, login `navigate('/')`. `DashboardPage` parent, `GET /api/dashboard/map` pin listesini alır. `DashboardMap` child; amCharts `worldLow` + `MapImageSeries`. Koordinatı boş karakter haritada yoktur. Özet şerit, rarity chart ve son dövüş listesi sonraki paket. Stored procedure yok; okuma EF handler.
+Rota `/`, login `navigate('/')`. `DashboardPage` parent. Harita, puan şeridi, top 10, evren sütunu, sonuç/rarity pasta, takımlar ve son dövüşler durur. Ortak chart: `SlicePieChart` ve `CategoryColumnChart`. Karakter detayı aynı sütun chart’ı kendi yedi sayısıyla çağırır. Stored procedure yok; okuma EF handler.
 
 ```mermaid
 flowchart TD
@@ -128,28 +128,9 @@ flowchart TD
   karakter -->|"ayni chart bileseni"| karakter
 ```
 
-### E-ticaret
+### E-ticaret — bu 6 adımdan çıktı (29 Aralık 2026)
 
-E-ticaret dashboard ve savaş tablosundan sonra yapılır. Dört ekran şablondaki yerleşimle durur. Vitrin ürünleri listeler. Puanla veya parayla satın alma bu sıranın ardından gelir. Add to Bag şablonda durur ve bu sırada sepete satır yazmaz.
-
-Product Management yöneticinin tablosudur. Kolonlar kimlik, resim, başlık, alt başlık, fiyat ve yıldızdır. Create Product forma gider. Edit aynı formu doldurur. Delete satırı siler. Arama ve sayfa boyutu vardır. Liste `GET /api/products` ile dolar.
-
-Product Detail, Edit product formudur. Resim, başlık, alt başlık, fiyat, indirim, iki açıklama, kod, hashtag, teknoloji ve yıldız buraya yazılır. Save `PUT /api/products/{id}` atar. Delete `DELETE` atar. Back tabloya döner. Resim, karakterdeki `ImageUrl` gibi bir adrestir.
-
-Products Grid herkesin gezdiği vitrindir. Kartta resim, başlık, alt başlık, fiyat ve yıldız durur. Tip, marka, beden, renk, aralık ve sıralama aynı `GET` çağrısına query olarak gider. Karta basınca Product Page açılır. Grid satır yazmaz.
-
-Product Page tek ürünü büyük resim, fiyat, açıklama, kod ve teknoloji ile gösterir. Altta benzer ürünler listeden gelir. Sayfa `GET /api/products/{id}` ile okunur. Beden, adet ve Add to Bag şablondaki yerindedir.
-
-```mermaid
-flowchart TD
-  yonetim[ProductManagement]
-  form[ProductDetail]
-  grid[ProductsGrid]
-  sayfa[ProductPage]
-  yonetim -->|"Create veya Edit"| form
-  form -->|"Save veya Back"| yonetim
-  grid -->|"karta tikla"| sayfa
-```
+E-ticaret artık bu ReactBattleArena yolunun 7. adımı değildir. Puan harcama sonra ayrı bir modül olabilir; dil React kalmak zorunda değildir. Eski dört ekran taslağı `CursorMarkdowns/Sayfa-Modeli.md` içinde durur, bu sırayı kilitlemez.
 
 ---
 
@@ -201,7 +182,7 @@ Kazanan 100 puan alır. Kaybeden 0 alır. Beraberlikte iki taraf 25 alır. Siste
 ### Yol haritası konumu (19 Ekim)
 
 1. Görsel template — kabuk + auth kartı + Users tablosu; diğer modül sayfaları yok.
-2. Sayfa kararı — büyük kısmı kilitli; User yazma/gizlilik 25–26 Eki kilitli. Arena Fight / History / Highlights ve Dashboard harita dilimi yazıldı. Dashboard’un diğer widget’ları ve e-ticaret duruyor.
+2. Sayfa kararı — 6 adım: giriş/kayıt, kullanıcı, karakter, takım, arena, dashboard. E-ticaret bu sıradan çıktı (29 Ara 2026).
 3. Microservices + Docker — sonra.
 4. K8s (HPA) — Docker’dan sonra.
 5. SignalR / Redis / Queue — dövüş ve dashboard oturunca SignalR ayrı adım; Redis/Queue ihtiyaçta.
@@ -288,14 +269,16 @@ Detay: `PROJE_MANTIGI.md`
 - [x] **`Teams.MemberCount` + `PowerSum` (7–9 Ara)** — kolon, backfill, Add/Remove, seçim iki `TOP 1`. Derleme geçti. API bu seçimle yeniden denenmedi
 - [x] Karakter `Update` (9 Ara) — üç savaş sayısı değişince `AdjustPowerSum(delta)`. `MemberCount` aynı. Derleme geçti
 - [x] `GET /api/battles/highlights` (9 Ara) — sayfalı `IsHighlighted` listesi. Action `GetById` üstünde. İşareti kim koyacağı sonraki iş
-- [x] Arena FE Fight (9–10 Ara) — takım seç, `POST`, iki lineup, Steps tablosu. Aralıklı oynatma yok
+- [x] Arena FE Fight (9–10 Ara) — takım seç, `POST`, iki lineup, Steps tablosu
 - [x] History + battle detail (14 Ara) — `/arena/history`, `/arena/battles/:id`; özette kullanıcı ve takım adı
 - [x] Highlights FE (24 Ara) — `/arena/highlights`; `IsHighlighted` SQL ile işaretlenebilir
 - [x] Karakter harita alanları (24–25 Ara) — `CountryCode` / `Latitude` / `Longitude`; migration `AddCharacterMapLocation`; GET/Create/Edit; boş üçlü serbest
 - [x] Dashboard harita dilimi (25 Ara) — `GET /api/dashboard/map`; `DashboardPage` + `DashboardMap`; giriş `/`
-- [ ] `IsHighlighted` kim işaretler
-- [ ] Arena Fight aralıklı oynatma
-- [ ] Dashboard diğer widget’lar — puan, W/L, rarity chart, son dövüşler
+- [x] Arena oynatma + Admin highlight (`battles.highlight`)
+- [x] Dashboard widget’lar + puan şeridi
+- [x] Ortak chart; karakter detayı savaş sayılarını çizer
+- [x] UI string EN; yazı linkler hap buton
+- [x] E-ticaret 6 adımlık yoldan çıktı (29 Ara)
 
 ## Karar notları
 
@@ -358,9 +341,9 @@ CursorMarkdowns/Sayfa-Modeli.md oku. Cursor yönlendirme; kod VS Code’da.
 Adım 36–42: profil; combat stats; search; Teams; Arena POST; GET list/id;
 event isimleri ve Order. Rakip sunucuda, en yakın güç. Arena FE: Fight,
 History, Detail, Highlights. Karakter harita alanları isteğe bağlı.
-Dashboard `/` dünya haritası + pin. Kalan: highlight işareti, Fight oynatma,
-Dashboard diğer widget. Admin başkasını update şimdilik yok. Yetki JWT’de
-değil. Refresh ≠ permission.
+Dashboard `/` harita + widget + puan şeridi. Ortak chart karakter detayında.
+Ürün yolu 6 adım; e-ticaret bu sıradan çıktı. Admin başkasını update şimdilik yok.
+Yetki JWT’de değil. Refresh ≠ permission.
 ```
 ## Not düzeltme thread’i açılış cümlesi (kopyala)
 

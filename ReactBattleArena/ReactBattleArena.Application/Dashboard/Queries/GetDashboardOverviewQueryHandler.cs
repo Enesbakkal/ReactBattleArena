@@ -116,12 +116,45 @@ public sealed class GetDashboardOverviewQueryHandler
             .Where(x => x.Count > 0)
             .ToList();
 
+        var points = await _db.Users
+    .AsNoTracking()
+    .Where(u => u.Id == request.UserId)
+    .Select(u => u.Points)
+    .FirstOrDefaultAsync(cancellationToken);
+
+        var myBattles = _db.Battles
+            .AsNoTracking()
+            .Where(b => !b.IsSystemOpponent &&
+                        (b.InitiatorUserId == request.UserId ||
+                         b.OpponentUserId == request.UserId));
+
+        var wins = await myBattles.CountAsync(
+            b => (b.InitiatorUserId == request.UserId &&
+                  b.Outcome == BattleOutcome.InitiatorWin) ||
+                 (b.OpponentUserId == request.UserId &&
+                  b.Outcome == BattleOutcome.OpponentWin),
+            cancellationToken);
+
+        var losses = await myBattles.CountAsync(
+            b => (b.InitiatorUserId == request.UserId &&
+                  b.Outcome == BattleOutcome.OpponentWin) ||
+                 (b.OpponentUserId == request.UserId &&
+                  b.Outcome == BattleOutcome.InitiatorWin),
+            cancellationToken);
+
+        var draws = await myBattles.CountAsync(
+            b => b.Outcome == BattleOutcome.Draw,
+            cancellationToken);
+
+        var score = new DashboardScoreDto(points, wins, losses, draws);
+
         return new DashboardOverviewDto(
             universes,
             recentBattles,
             topTeams,
             outcomes,
-            rarities);
+            rarities,
+            score);
     }
 
     private static string WinnerName(
